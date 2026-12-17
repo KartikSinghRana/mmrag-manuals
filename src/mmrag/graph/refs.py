@@ -93,11 +93,17 @@ class RefResolver:
         self._index.setdefault((doc_id, kind, normalize_label(label)), element_id)
 
     def resolve(self, doc_id: str, ref: Ref) -> str | None:
-        hit = self._index.get((doc_id, ref.kind, ref.label))
-        if hit is None and ref.kind == "table":
-            # FAA handbooks often number tables as figures ("Figure 7-12" is a table).
-            hit = self._index.get((doc_id, "figure", ref.label))
-        return hit
+        labels = [ref.label]
+        if ref.label[-1:].isalpha():  # "Figure 9-17A" is panel A of Figure 9-17
+            labels.append(ref.label[:-1])
+        kinds = [ref.kind] + (["figure"] if ref.kind == "table" else [])
+        # FAA handbooks number tables as figures ("Figure 9-20" is a table).
+        for label in labels:
+            for kind in kinds:
+                hit = self._index.get((doc_id, kind, label))
+                if hit is not None:
+                    return hit
+        return None
 
     def resolve_all(self, doc_id: str, refs: Iterable[Ref]) -> tuple[list[tuple[Ref, str]], list[Ref]]:
         ok, missing = [], []

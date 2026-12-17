@@ -1,0 +1,10 @@
+{
+ "parse": {
+  "est_hours": 0.18,
+  "items_done": 101,
+  "items_total": 101,
+  "measured": "2026-12-18T00:53:08",
+  "method": "real run(s): 10.6 min wall clock for 101 items, setup included",
+  "s_per_item": 6.287
+ }
+}

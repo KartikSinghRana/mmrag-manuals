@@ -9,6 +9,7 @@ $env:TORCH_HOME = 'D:\torch_cache'
 $env:TRITON_CACHE_DIR = 'D:\triton_cache'
 $env:OLLAMA_MODELS = 'D:\ollama_models'
 $env:CUDA_CACHE_PATH = 'D:\cuda_cache'
+$env:PYTHONIOENCODING = 'utf-8'
 $env:TEMP = 'D:\tmp'
 $env:TMP = 'D:\tmp'
 foreach ($d in 'D:\hf_cache', 'D:\uv_cache', 'D:\uv_python', 'D:\pip_cache', 'D:\torch_cache', 'D:\triton_cache', 'D:\cuda_cache', 'D:\tmp') {

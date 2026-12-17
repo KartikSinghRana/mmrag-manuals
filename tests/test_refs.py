@@ -43,3 +43,12 @@ def test_resolution_with_table_as_figure_fallback():
     assert [(ref.label, eid) for ref, eid in ok] == [("13-45", "31B-p0101-figure-001"), ("7-12", "31B-p0050-figure-002")]
     assert [m.label for m in missing] == ["9-9"]
     assert r.resolve("30B", refs[0]) is None  # labels are per document
+
+
+def test_subfigure_panel_falls_back_to_figure():
+    r = RefResolver()
+    r.add("31B", "figure", "9-16", "fig-a")
+    r.add("31B", "figure", "4-1E", "fig-e")
+    assert r.resolve("31B", find_refs("see Figure 9-16B")[0]) == "fig-a"
+    assert r.resolve("31B", find_refs("see Figure 4-1E")[0]) == "fig-e"  # exact panel wins
+    assert r.resolve("31B", find_refs("see Figure 9-17")[0]) is None

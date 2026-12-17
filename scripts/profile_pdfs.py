@@ -29,7 +29,10 @@ import pymupdf  # noqa: E402
 from mmrag.common import config  # noqa: E402
 from mmrag.common.env import repo_root  # noqa: E402
 
-RE_WARN = re.compile(r"(?m)^\s*(WARNING|CAUTION|NOTE)\b\s*[:.\-]?")
+# Advisory blocks: "Note:", "Caution:", "Warning:" (bold, body size, as the FAA handbooks write them),
+# or an upper-case label on its own line / with a colon ("CAUTION", "NOTE 1", "WARNING:").
+# Excludes prose such as "Note that ..." and "warning light".
+RE_WARN = re.compile(r"(?m)^[ \t]*(?:(WARNING|CAUTION|NOTE)(?:[ \t]+\d+)?[ \t]*(?::|$)|(Warning|Caution|Note)(?:[ \t]+\d+)?[ \t]*:)")
 RE_FIG_CAPTION = re.compile(r"(?m)^\s*Figure\s+\d+-\d+[A-Za-z]?\.")
 RE_FIG_REF = re.compile(r"\b(?:Figure|Fig\.)\s+\d+-\d+")
 RE_TABLE_REF = re.compile(r"\bTable\s+\d+-\d+")
@@ -38,17 +41,10 @@ TEXT_LAYER_MIN_CHARS = 200
 
 
 def chapters(doc: pymupdf.Document) -> list[tuple[str, int, int]]:
-    """(title, first_page, last_page) for each level-1 outline entry (1-based, inclusive)."""
-    toc = [(lvl, title.strip(), page) for lvl, title, page in doc.get_toc(simple=True) if page > 0]
-    tops = [(t, p) for lvl, t, p in toc if lvl == 1]
-    if len(tops) < 3:  # flat or missing outline: fall back to level 2
-        tops = [(t, p) for lvl, t, p in toc if lvl <= 2]
-    out = []
-    for i, (title, start) in enumerate(tops):
-        end = (tops[i + 1][1] - 1) if i + 1 < len(tops) else doc.page_count
-        if end >= start:
-            out.append((title, start, end))
-    return out or [("(whole document)", 1, doc.page_count)]
+    """(label, first_page, last_page) per chapter, from mmrag.parsing.outline."""
+    from mmrag.parsing.outline import chapters as outline_chapters
+
+    return [(c.label, c.start, c.end) for c in outline_chapters(doc)]
 
 
 def page_stats(page: pymupdf.Page, tables: bool) -> Counter:
@@ -57,10 +53,11 @@ def page_stats(page: pymupdf.Page, tables: bool) -> Counter:
     c["pages"] = 1
     c["text_pages"] = int(len(text.strip()) >= TEXT_LAYER_MIN_CHARS)
     c["chars"] = len(text)
-    c["warnings"] = len(RE_WARN.findall(text))
-    c["warning_WARNING"] = sum(1 for m in RE_WARN.finditer(text) if m.group(1) == "WARNING")
-    c["warning_CAUTION"] = sum(1 for m in RE_WARN.finditer(text) if m.group(1) == "CAUTION")
-    c["warning_NOTE"] = sum(1 for m in RE_WARN.finditer(text) if m.group(1) == "NOTE")
+    labels = [(m.group(1) or m.group(2)).upper() for m in RE_WARN.finditer(text)]
+    c["warnings"] = len(labels)
+    c["warning_WARNING"] = labels.count("WARNING")
+    c["warning_CAUTION"] = labels.count("CAUTION")
+    c["warning_NOTE"] = labels.count("NOTE")
     c["fig_captions"] = len(RE_FIG_CAPTION.findall(text))
     c["fig_refs"] = len(RE_FIG_REF.findall(text))
     c["table_refs"] = len(RE_TABLE_REF.findall(text))
@@ -72,6 +69,15 @@ def page_stats(page: pymupdf.Page, tables: bool) -> Counter:
         except Exception:  # noqa: BLE001
             c["table_errors"] = 1
     return c
+
+
+KEYS = ("pages", "text_pages", "chars", "warnings", "warning_WARNING", "warning_CAUTION", "warning_NOTE",
+        "fig_captions", "fig_refs", "table_refs", "steps", "images", "text_tables")
+
+
+def _full(c: Counter) -> dict:
+    """Counter -> dict with every key present (Counter sums drop zero counts)."""
+    return {k: int(c.get(k, 0)) for k in KEYS} | {k: v for k, v in c.items() if k not in KEYS}
 
 
 def density(c: Counter) -> float:
@@ -99,9 +105,9 @@ def main() -> int:
         chap_rows = []
         for title, start, end in chapters(doc):
             c: Counter = sum(per_page[start - 1 : end], Counter())
-            chap_rows.append({"title": title, "start": start, "end": end, **dict(c), "density": density(c)})
+            chap_rows.append({"title": title, "start": start, "end": end, **_full(c), "density": density(c)})
         entry = {"doc_id": d["doc_id"], "file": path.name, "mb": round(path.stat().st_size / 1024**2, 1),
-                 **dict(total), "density": density(total), "chapters": chap_rows}
+                 **_full(total), "density": density(total), "chapters": chap_rows}
         report["documents"].append(entry)
         print(f"{d['doc_id']}: {doc.page_count} pages, text layer on {total['text_pages']}, "
               f"warnings {total['warnings']}, fig captions {total['fig_captions']}, "

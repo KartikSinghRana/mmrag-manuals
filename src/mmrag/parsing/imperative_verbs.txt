@@ -1,0 +1,28 @@
+# First words that mark a numbered item as a procedure step (imperative mood).
+# A numbered run is a procedure if at least half its items start with one of these.
+# Lower case, whitespace-separated; '#' starts a comment.
+
+# general instructions
+do don't never always avoid be make keep let allow ensure verify confirm check inspect examine
+observe monitor watch compare test record note repeat continue wait proceed perform carry follow
+refer consult determine calculate compute find obtain read look listen feel locate identify select
+choose use apply take give put bring get have hold place position set adjust turn rotate move
+push pull press release lift raise lower open close start stop run operate idle shut return reset
+switch energize de-energize ground bond connect disconnect reconnect attach detach secure fasten
+unfasten install reinstall remove replace reassemble assemble disassemble separate clean wash rinse
+dry wipe flush drain fill refill top service charge discharge bleed purge pressurize depressurize
+vent lubricate oil grease prime paint spray coat seal tape mask cover uncover protect
+
+# metal work, fasteners, structures
+measure mark lay layout scribe center punch prick drill pilot ream enlarge step finish deburr
+countersink dimple shave trim file cut saw shear bend form flange crimp stretch shrink anneal heat
+cool quench cure temper straighten smooth sand grind hone lap polish buff blast etch strip neutralize
+brush dip soak immerse insert slide thread screw unscrew tighten loosen torque snug safety safety-wire
+rivet buck drive tap hammer clinch upset squeeze shoot clamp unclamp bolt align index fit refit
+seat back advance retard feather unfeather crank jack level chock block weigh inflate deflate plug
+unplug route tie lace wrap solder splice tin wire size gauge mic
+mix prepare pour spread fair impregnate vacuum bag lay-up layup trace transfer scarf patch splice
+glue cement wet squeegee roll fold stitch sew dope tauten shrink iron
+
+# conditional starts that open instruction sentences
+if when after before while once with using to first next then finally

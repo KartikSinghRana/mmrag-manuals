@@ -1,0 +1,41 @@
+# Parsing (Phase 2). See docs/DECISIONS.md for why each choice was made.
+parsed_dir: data/parsed           # elements.jsonl, elements.sqlite, pages.json, crops/
+chunk_pages: 10                   # pages per resumable parse item
+
+docling:
+  do_ocr: false                   # the selected pages all have a real text layer
+  table_mode: accurate            # TableFormer ACCURATE
+  images_scale: 2.0               # figure/table crops at 144 dpi
+  device: cuda
+  num_threads: 8
+
+# Heading styles of the FAA AMT handbooks (font, size, colour -> level), found by
+# inspecting span fonts (PROGRESS 2026-12-18). Body text is TimesNewRomanPSMT 10.
+heading_styles:
+  - {font: "Arial-BoldMT", min_size: 10.5, level: 1}          # red section titles
+  - {font: "Helvetica-Bold", min_size: 9.5, max_size: 10.5, level: 2}
+  - {font: "TimesNewRomanPS-BoldItal", min_size: 10.5, level: 3}
+default_heading_level: 2
+max_heading_chars: 90
+
+# Advisory blocks: "Note:", "Caution:", "Warning:" or an upper-case label alone/with colon.
+advisory_regex: '^\s*(?:(WARNING|CAUTION|NOTE)(?:\s+\d+)?\s*(?::|$)|(Warning|Caution|Note)(?:\s+\d+)?\s*:)'
+step_regex: '^\s*(\d{1,2})[.)]\s+\S'
+
+# Figure descriptions (job `describe_figures`): one VLM call per figure crop.
+describe:
+  prompt_version: 2
+  max_new_tokens: 320
+  system: >-
+    You describe figures from FAA aviation maintenance handbooks for a search index.
+    Be factual and specific. Describe only what is visible in the image.
+  prompt: |-
+    Figure caption: {caption}
+    Section: {section}
+    Text printed inside the figure: {inner_text}
+
+    Describe this figure in 3 to 6 sentences for a maintenance technician searching the manual.
+    Name the components and labels shown, how the parts are arranged or connected, and any
+    numbers, units, steps or warnings visible in the figure. If it is a chart, diagram or table,
+    say what it plots or lists and give its key values. Do not add facts that are not visible,
+    and do not expand abbreviations or codes unless the caption or the figure itself explains them.

@@ -32,29 +32,30 @@ Order of work:
 - [x] Commit
 
 ## Phase 1: Dataset
-- [ ] `scripts/download_data.py` (idempotent, sha256)
-- [ ] `scripts/profile_pdfs.py`, reporting per document and per chapter
-- [ ] Select 600–1,000 pages and record the page ranges in `configs/data.yaml`
-- [ ] `data/SOURCES.md`, `data/DATASET_CARD.md`
-- [ ] `scripts/estimate_runtime.py`, with its table in DATASET_CARD.md
-- [ ] Commit
+- [x] `scripts/download_data.py` (idempotent, sha256). The PDFs were placed by hand because faa.gov refuses scripted downloads.
+- [x] `scripts/profile_pdfs.py`, reporting per document and per chapter (`data/PROFILE.md`)
+- [x] Select 600–1,000 pages and record the page ranges in `configs/data.yaml`: 944 pages, 19 chapters (D-013)
+- [x] `data/SOURCES.md`, `data/DATASET_CARD.md`
+- [~] `scripts/estimate_runtime.py`, with its table in DATASET_CARD.md (parse measured; other stages are measured as they are built)
+- [x] Commit (together with Phase 2)
 
 ## Phase 2: Parse
-- [ ] Docling parse stage (resumable, page chunks) + the PyMuPDF fallback
-- [ ] Typed elements:
-  - [ ] headings and section_path (from the PDF outline)
-  - [ ] paragraphs
-  - [ ] procedure steps
-  - [ ] warnings with severity
-  - [ ] tables, both full and per row
-  - [ ] figures with crops
-  - [ ] captions
-- [ ] Image-table transcription stage (if profiling shows image tables)
-- [ ] Figure description stage (VLM, resumable)
-- [ ] `scripts/parse_report.py`
-- [ ] `scripts/inspect_pages.py`, plus a manual inspection of 10 or more pages recorded in PROGRESS.md
-- [ ] Fix the worst parse errors
-- [ ] Commit
+- [x] Docling parse stage (resumable 10-page chunks): 944 pages in 10.6 min, 0 failures
+- [-] PyMuPDF fallback parser: not needed, because Docling parsed every chunk. PyMuPDF supplies fonts, page labels and figure text instead (D-014).
+- [x] Typed elements (13,499):
+  - [x] headings with levels from font styles, and a section_path whose chapter comes from the PDF outline
+  - [x] paragraphs, with continuations merged
+  - [x] procedure steps (imperative test; 82 procedures)
+  - [x] warnings with severity (65)
+  - [x] tables, both full and per row (112 tables / 1,267 rows)
+  - [x] figures with crops and `inner_text` (1,336)
+  - [x] captions, linked in 4 rounds
+- [-] Image-table transcription stage: not needed. Every table has a text layer. Table-like pictures keep their text in `inner_text` (DATASET_CARD).
+- [~] Figure description stage (VLM, resumable): built and running (`describe_figures`)
+- [x] `scripts/parse_report.py` (`results/parse_report.md`)
+- [x] `scripts/inspect_pages.py`, plus a manual inspection of 10 or more pages (`docs/PARSE_INSPECTION.md`)
+- [x] Fix the worst parse errors: caption linking, picture/table duplicates, merged captions, table title rows, panel references
+- [x] Commit
 
 ## Phase 8a: QA set (before tuning)
 - [ ] 150 questions written from rendered pages and raw text, in the target type mix

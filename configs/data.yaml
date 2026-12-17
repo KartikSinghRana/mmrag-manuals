@@ -13,7 +13,7 @@ documents:
     license: "Public domain (U.S. Government work, 17 U.S.C. 105)"
     source_page: "https://www.faa.gov/regulations_policies/handbooks_manuals/aircraft/amt_handbook"
     url: null
-    filename: "FAA-H-8083-30B.pdf"
+    filename: "amtg_handbook.pdf"
     candidate: true
   - doc_id: "31B"
     title: "Aviation Maintenance Technician Handbook - Airframe (FAA-H-8083-31B)"
@@ -21,7 +21,7 @@ documents:
     license: "Public domain (U.S. Government work, 17 U.S.C. 105)"
     source_page: "https://www.faa.gov/regulations_policies/handbooks_manuals/aircraft/amt_airframe_handbook"
     url: null
-    filename: "FAA-H-8083-31B.pdf"
+    filename: "FAA-H-8083-31B_Aviation_Maintenance_Technician_Handbook.pdf"
     candidate: true
   - doc_id: "32B"
     title: "Aviation Maintenance Technician Handbook - Powerplant (FAA-H-8083-32B)"
@@ -29,7 +29,7 @@ documents:
     license: "Public domain (U.S. Government work, 17 U.S.C. 105)"
     source_page: "https://www.faa.gov/regulations_policies/handbooks_manuals/aircraft/amt_powerplant_handbook"
     url: null
-    filename: "FAA-H-8083-32B.pdf"
+    filename: "amt_powerplant_handbook.pdf"
     candidate: true
   - doc_id: "AC43"
     title: "AC 43.13-1B Acceptable Methods, Techniques, and Practices - Aircraft Inspection and Repair"
@@ -40,5 +40,15 @@ documents:
     filename: "AC_43.13-1B.pdf"
     candidate: true
 
-# Corpus selection (filled in after profiling): physical 1-based page ranges per doc.
-selection: {}
+# Corpus selection (Phase 1, see data/DATASET_CARD.md and docs/DECISIONS.md D-013):
+# physical 1-based page ranges per document, whole chapters only. 944 pages in total.
+selection:
+  "30B":   # Ch 1 Safety & Ground Ops; Ch 6 Weight & Balance; Ch 7 Materials & Hardware;
+           # Ch 8 Cleaning & Corrosion; Ch 9 Fluid Lines & Fittings; Ch 10 Inspection
+    ranges: [[22, 49], [212, 415]]
+  "31B":   # Ch 4 Metal Structural Repair; Ch 9 Electrical; Ch 12 Hydraulic & Pneumatic;
+           # Ch 13 Landing Gear; Ch 14 Fuel; Ch 15 Ice & Rain; Ch 17 Fire Protection
+    ranges: [[163, 276], [417, 519], [680, 911], [973, 992]]
+  "32B":   # Ch 4 Ignition & Electrical; Ch 7 Propellers; Ch 8 Engine Removal; Ch 9 Engine Fire
+           # Protection; Ch 10 Engine Maintenance & Operation; Ch 11 Light-Sport Engines
+    ranges: [[160, 230], [287, 458]]

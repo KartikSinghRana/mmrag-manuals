@@ -14,6 +14,8 @@ import re
 from dataclasses import dataclass
 from fractions import Fraction
 
+from mmrag.common.text import normalize_fractions
+
 # canonical unit -> spellings (matched case-insensitively unless noted)
 UNIT_ALIASES: dict[str, list[str]] = {
     "in-lb": ["inch-pounds", "inch-pound", "inch pounds", "inch pound", "in.-lbs.", "in.-lbs", "in.-lb.", "in.-lb",
@@ -109,10 +111,17 @@ def normalize_unit(s: str) -> str | None:
     return _UNIT_LOOKUP.get(re.sub(r"\s+", " ", s.strip().lower()))
 
 
+def normalize_numeric_text(text: str) -> str:
+    """Unicode fractions and dashes to ASCII ('1⅛' -> '1-1/8', '³⁄₁₆' -> '3/16', '20–30' -> '20-30'),
+    then join a whole number and a following fraction: '1 3/16' -> '1-3/16'."""
+    text = normalize_fractions(text)
+    return re.sub(r"(\d)\s+(\d+/\d+)", r"\1-\2", text)
+
+
 def extract_quantities(text: str) -> list[Quantity]:
     """All number+unit pairs in `text`. Ranges ('20 to 25 psi') yield both ends."""
     out: list[Quantity] = []
-    text = text.replace("‐", "-").replace("‑", "-").replace("−", "-")
+    text = normalize_numeric_text(text)
     for m in _QTY_RE.finditer(text):
         um = _UNIT_RE.match(text, m.end())
         if not um:
@@ -165,7 +174,7 @@ def check_numeric_claims(answer: str, evidence_texts: list[str]) -> NumericCheck
 def gold_values_present(answer: str, gold_values: list[str]) -> bool:
     """Numeric exact match: every gold value (e.g. '90 in-lb') appears in the answer."""
     have = quantity_keys(answer)
-    plain = {normalize_number(n) for n in re.findall(_NUM, answer)}
+    plain = {normalize_number(n) for n in re.findall(_NUM, normalize_numeric_text(answer))}
     for g in gold_values:
         qs = extract_quantities(g)
         if qs:

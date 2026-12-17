@@ -105,3 +105,47 @@ Each entry records what was chosen, the alternatives, and why.
   - `check_disk` now watches the CUDA cache and Ollama's app-data folder.
 - **Also found:** C: free space fell by about 5.6 GB between 16 and 17 Dec. `check_disk --who` attributes it to other software: a 10 GB DirectX shader cache, a 5.6 GB `app.skuza.vodka` DirectStorage cache, a 2 GB NVIDIA DX cache, and Discord/Spotify/VS Code updates. None of it came from this project.
 - **Change to the check:** `check_disk` now **fails only when a folder this project could write to has grown**. A drop in overall C: free space is reported as a note, with `--who` available for attribution. The old baseline is kept as `logs/disk_baseline_2026-12-16.json`, and a new one was saved at 2026-12-17 23:48 (C: free 6.41 GB).
+
+## D-013: The corpus is 944 pages from the three FAA AMT handbooks (2026-12-18)
+- **Profiled** all three handbooks with `python -m scripts.profile_pdfs --tables` (`data/PROFILE.md`):
+  - 2,229 pages in total, and 99% of them have a text layer, so OCR is not needed.
+  - About 3,260 figure captions and 6,900 "Figure x-y" references.
+  - **Zero "Table x-y" references.** These handbooks number tables as figures ("Figure 9-20. Flared fitting data" is a table).
+  - Formal advisories (Note/Caution/Warning blocks) are **sparse**: 133 in all three books.
+- **Selected** whole chapters, scored by numbered steps, advisories, tables and figures, while also keeping topic variety:
+  - 30B: Ch 1, 6, 7, 8, 9, 10 (232 pages)
+  - 31B: Ch 4, 9, 12, 13, 14, 15, 17 (469 pages)
+  - 32B: Ch 4, 7, 8, 9, 10, 11 (243 pages)
+  - The page ranges are in `configs/data.yaml` under `selection`. The total of 944 pages falls inside the brief's 600–1,000.
+- **Left out:**
+  - mathematics and physics theory (30B Ch 3, 5)
+  - electricity theory (30B Ch 12, 174 pages, few procedures)
+  - regulations and human factors
+  - glossaries and indexes
+  - 31B Ch 1–3, 5–8, 10, 11, 16
+  - 32B Ch 1–3, 5, 6
+- **Why:** the chosen chapters hold most of the procedures (brakes, rivets, fluid lines, ignition, propellers, fire protection) together with torque, size and limit tables and many figures. That gives every question type something to work with. The rest is theory text that would add pages without adding procedure, warning or table evidence.
+- **Limitation, recorded in the dataset card:** because advisories are sparse, warning-type questions are capped by what the corpus contains. Each warning question uses a real advisory. None are invented to reach a quota.
+- **Not added (for now):** AC 43.13-1B. It would add many specification tables and advisories, but it was not downloaded, and the three handbooks already meet the page target. If warning questions turn out too few, adding it is the first option.
+
+## D-014: Parsing = Docling for layout + PyMuPDF for fonts, page labels and figure text; structure by rules (2026-12-18)
+- **Docling 2.159** (`do_ocr=False`, TableFormer ACCURATE, CUDA, `images_scale=2`) gives layout items in reading order, table grids with header flags, and figure/table crops.
+  - It runs as the resumable job `parse`, with items in 10-page chunks.
+  - Chunks sit on a fixed page grid, so changing the selection keeps chunks that are already parsed.
+- **What Docling does not give, and how it is filled:**
+  1. **Heading levels:** every header comes out as level 1. The level is taken from the PyMuPDF span font instead (`heading_styles` in `configs/parsing.yaml`): red Arial-Bold 11 → L1, Helvetica-Bold 10 → L2, Times-BoldItalic 11 → L3. The PDF outline gives chapters.
+  2. **Printed page labels** ("9-12"): Docling puts footers in its furniture layer, so they are read from the bottom margin with PyMuPDF.
+  3. **Text inside figures** (part numbers, callouts): Docling leaves it out, so it is read with PyMuPDF from inside the figure box into `meta.inner_text`. This makes labels like "AN819 sleeve" searchable.
+- **Caption linking:** Docling's own caption link failed on stacked tables. On 32B p210 it gave each caption to the table that follows it. The FAA puts captions *under* their figure, so linking runs in three rounds:
+  1. the caption directly below, closest pairs first
+  2. Docling's link
+  3. the nearest caption on the same page
+
+  There is a unit test that reproduces the 32B p210 case.
+- **Procedures:** a run of numbered items (1, 2, 3, … in one section) counts as a procedure only if at least half of the items start with an imperative verb (`src/mmrag/parsing/imperative_verbs.txt`).
+  - Other numbered lists, such as "types of drill bushing" or the light-sport aircraft requirements, become paragraphs with `meta.list_number`. Otherwise they would create false NEXT_STEP chains.
+  - An advisory attaches to a procedure if it sits between its steps, just before step 1 (at most one intro paragraph in between), or just after the last step. The position is stored in `meta.advisory_position`.
+- **Continuations:** a paragraph that starts in lower case is merged into the previous paragraph, step or advisory when that one has no closing punctuation. This repairs column and page breaks. Docling already merges within a page.
+- **Text normalization:** the handbooks write fractions as superscript and subscript glyphs (³⁄₁₆), which Docling sometimes turns into "1 /16". Text is normalized to ASCII fractions ("3/16", "1-1/8") by one function, `mmrag.common.text.normalize_fractions`. The numeric verifier uses the same function, so both sides match.
+- **Tables:** each table becomes one `table` element (caption plus markdown) and one `table_row` element per data row. Each row reads "Figure 9-20 (Flared fitting data): Tubing OD: 3/16; …; Torque: 30-40". That way a question about a single value can retrieve the row with its headers and label.
+- **Structure is rebuilt without Docling:** `python -m scripts.build_store` re-runs the rules from the saved chunks in seconds.

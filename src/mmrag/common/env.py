@@ -39,6 +39,16 @@ def repo_root() -> Path:
 def setup(seed: int = 1234, set_temp: bool = True) -> None:
     """Apply cache/temp defaults and seeds. Safe to call more than once."""
     global _DONE
+    import sys
+
+    # The Windows console defaults to cp1252; manuals contain characters it can't print.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure") and (getattr(stream, "encoding", "") or "").lower() != "utf-8":
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (ValueError, OSError):
+                pass
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
     for key, value in CACHE_DEFAULTS.items():
         os.environ.setdefault(key, value)
     # transformers >= 5 fetches optimised "Hub kernels" (liger etc.) by default; they

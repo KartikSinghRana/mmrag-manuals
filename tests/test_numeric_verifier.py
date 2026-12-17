@@ -67,6 +67,19 @@ def test_check_numeric_claims_pass_and_fail():
     assert check_numeric_claims("Cure at 250°.", ["Cure at 250 °F"]).passed
 
 
+def test_unicode_fractions_and_dashes():
+    from mmrag.verification.numeric import normalize_numeric_text
+
+    assert normalize_numeric_text("1⅛") == "1-1/8"
+    assert normalize_numeric_text("³⁄₁₆") == "3/16"
+    assert normalize_numeric_text("20–30") == "20-30"
+    # Row text as it comes out of the FAA flared-fitting table (Figure 9-20)
+    row = "³⁄₁₆ | –3 | 30–40 in-lb | 90–100 in-lb"
+    assert set(keys(row)) == {("30", "in-lb"), ("40", "in-lb"), ("90", "in-lb"), ("100", "in-lb")}
+    assert keys("tubing of 1⅛ inch outside diameter") == [("1.125", "in")]
+    assert check_numeric_claims("Torque a 3/16-inch aluminum line to 30-40 in-lb.", [row]).passed
+
+
 def test_gold_values_present():
     ans = "Torque to 90 in-lb, then safety wire. The tire is inflated to 32 psi."
     assert gold_values_present(ans, ["90 inch-pounds"])

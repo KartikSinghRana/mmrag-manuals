@@ -9,6 +9,10 @@ log_every_seconds: 60
 # Stage name -> "module:factory". Parameters follow the name, e.g. eval:A:test.
 stages:
   toy: mmrag.jobs.toy:make
+  parse: mmrag.parsing.stage:make
+  describe_figures: mmrag.parsing.describe:make
 
 # Order used by `python -m scripts.run_all` (filled in as stages are built).
-pipeline: []
+pipeline:
+  - parse
+  - describe_figures

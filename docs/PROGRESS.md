@@ -13,7 +13,49 @@ python -m scripts.jobs run <stage>       # start or resume; re-running continues
 python -m scripts.jobs stop              # or create the file STOP in the repo root
 ```
 
-No long-job stages are registered yet; they arrive in Phase 2 (parse, describe_figures, ...).
+Long jobs registered so far, with their exact resume commands. Each is safe to re-run: finished items are skipped.
+
+| Stage | What it does | Resume / run command | Measured runtime |
+|---|---|---|---|
+| `parse` | Docling over the 944 selected pages, in 101 chunks of 10 pages | `python -m scripts.jobs run parse` | 10.6 min |
+| `describe_figures` | One VLM description per figure crop (1,336 items) | `python -m scripts.jobs run describe_figures` | ~1.7 s/figure after a ~145 s warm-up |
+
+After changing structure rules, rebuild the element store without Docling: `python -m scripts.build_store`.
+
+## 2026-12-18 — Phases 1 and 2: corpus selected and parsed
+
+**Done**
+- **Corpus:** the PDFs were placed by hand. Checksums are recorded (`data/checksums.json`) and sources documented (`data/SOURCES.md`).
+- **Profile:** `data/PROFILE.md` has per-chapter counts of figures, references, steps, advisories and text tables.
+- **Selection:** 944 pages, 19 whole chapters (D-013): 30B 232, 31B 469, 32B 243.
+- **Parse job:** `parse` ran over all 944 pages in 10.6 min with 0 failed chunks.
+  - Result: 13,499 typed elements, including 1,336 figures, 112 tables / 1,267 rows, 82 procedures / 471 steps and 65 advisories.
+  - All numbers are in `results/parse_report.md`. Design is in D-014.
+- **Manual inspection:** 10 random pages read in full, plus targeted pages (`docs/PARSE_INSPECTION.md`). Fixes made from it:
+  - caption linking
+  - picture/table duplicates
+  - merged side-by-side captions
+  - stray caption prefixes
+  - table title rows
+  - panel references ("9-17A")
+  - non-procedure numbered lists
+  - continuations across page breaks
+
+  Figure references resolve at 99.9% (1,690 of 1,692).
+- **Advisory audit:** every Note/Caution/Warning line in the body text became a `warning` element (65). The other 34 regex hits are labels inside figures or tables.
+- **`describe_figures`** (VLM description per figure) is built. The prompt was checked on 3 figures, then tightened so it doesn't guess at abbreviations. Running now.
+- **New tests** for structure rules, fraction normalization, panel references and the QA split. 33 tests pass.
+
+**Broken / open**
+- One rotated full-page chart (30B p299, Figure 7-35) has no caption, because Docling dropped it. Accepted.
+- Most advisories sit in prose procedures, not numbered ones (7 of 65 attach to a numbered procedure). Phase 4 will link advisories to their section and neighbouring paragraphs.
+
+**C: free:** 10.43 GB (`check_disk`: no project folder on C: grew).
+
+**Next**
+1. Finish `describe_figures`. Then run `python -m scripts.estimate_runtime --from-runs describe_figures` and fill the runtime table in DATASET_CARD.md.
+2. Phase 8a: write the 150-question QA set from the parsed pages (`eval/qa_source.yaml`), then run `python -m eval.link_gold`, split 30/120, and write REVIEW_ME.md.
+3. Phase 3: indexes.
 
 ## 2026-12-17 — Phase 0 complete
 
