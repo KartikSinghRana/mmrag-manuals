@@ -27,3 +27,11 @@ def test_fold_matches_across_pdf_typography():
     assert fold(quote) in fold(page_text)
     assert fold("Torque: 30–40 in-lb") == fold("Torque: 30-40 in-lb")
     assert fold("“Caution”: don’t") == fold('"Caution": don\'t')
+
+
+def test_unquoted_hash_is_reported():
+    from eval.link_gold import unquoted_hash
+
+    src = 'questions:\n- id: x\n  answer: A #12 drill\n  notes: "uses #30"\n'
+    probs = unquoted_hash(src)
+    assert len(probs) == 1 and "line 3" in probs[0]

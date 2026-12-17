@@ -121,8 +121,34 @@ def _first_word(step_text: str) -> str:
     return m.group(0).lower().split("-")[0] if m else ""
 
 
+CONDITIONAL = frozenset("if when after before while once with using during for".split())
+NOT_IMPERATIVE_EARLY = frozenset("is are was were must should can may will shall has have does".split())
+RE_TERM_DEFINITION = re.compile(
+    r"^\s*\(?\d{1,2}[.)]\s*(?:"
+    r"[A-Z][a-z]+(?: [a-z]+){0,2}[-–—]\s*(?:any|a|an|the|one|two|three|wires?|that|which)\b"  # "Wire group-two or more"
+    r"|[A-Z][a-z]+(?: [a-z]+)? \()")  # "Charge rate (higher ...)"
+
+
 def is_imperative(step_text: str) -> bool:
-    return _first_word(step_text) in IMPERATIVE
+    """Does a numbered item read as an instruction ("Remove the cotter pin.")?
+
+    - "If/When ..., <verb> ..." counts only if an imperative verb follows the comma;
+    - "Term-definition" or "Term (explanation)" items are not instructions;
+    - a copula or modal in the first four words ("Wires must ...", "Clean cracks are ...")
+      marks a statement, not an instruction.
+    """
+    body = re.sub(r"^\s*\(?\d{1,2}[.)]\s*", "", step_text)
+    words = re.findall(r"[A-Za-z'-]+", body.lower())
+    if not words:
+        return False
+    first = words[0].split("-")[0]
+    if first in CONDITIONAL:
+        head, _, rest = body.partition(",")
+        nxt = re.findall(r"[A-Za-z'-]+", rest.lower())
+        return bool(rest) and bool(nxt) and nxt[0] in IMPERATIVE
+    if RE_TERM_DEFINITION.match(step_text) or any(w in NOT_IMPERATIVE_EARLY for w in words[1:4]):
+        return False
+    return first in IMPERATIVE
 
 
 def _headers(grid: list[list[str]], header_rows: int) -> list[str]:
@@ -164,8 +190,35 @@ def _h_overlap(a: BBox, b: BBox) -> float:
     return max(0.0, min(a.x1, b.x1) - max(a.x0, b.x0)) / w
 
 
+_BULLET = re.compile(r"^\s*([·•▪*–-])\s")
+
+
+def _cell_shape(cell: str) -> str:
+    """'6.7 lb/gal' -> 'N lb/gal'; bare numbers have no unit shape."""
+    shape = re.sub(r"\d+(?:[.,]\d+)*", "N", cell.strip().lower())
+    return shape if re.search(r"[a-z]", shape) and "N" in shape else ""
+
+
+def _header_is_data(head: list[str], body: list[list[str]]) -> bool:
+    """Docling sometimes marks the first line of a bulleted two-column list as the header
+    ("· Avgas | 6 lb/gal"). Such a row repeats the body's bullet or value-with-unit shape."""
+    if not body:
+        return False
+    for c, h in enumerate(head):
+        col = [r[c] for r in body if c < len(r) and r[c]]
+        if not h or len(col) < 2:
+            continue
+        hb = _BULLET.match(h)
+        if hb and sum(1 for v in col if (m := _BULLET.match(v)) and m.group(1) == hb.group(1)) * 2 >= len(col):
+            return True
+        hs = _cell_shape(h)
+        if hs and sum(1 for v in col if _cell_shape(v) == hs) * 2 >= len(col):
+            return True
+    return False
+
+
 def _row_text(label: str, title: str, heads: list[str], row: list[str], group: str) -> str:
-    pairs = [f"{h}: {v}" for h, v in zip(heads, row) if v]
+    pairs = [f"{h}: {v}" if h else v for h, v in zip(heads, row) if v]
     prefix = f"{label} ({title})" if label and title else (label or title or "Table")
     if group:
         prefix += f" [{group}]"
@@ -282,6 +335,9 @@ class _Builder:
         title_rows = [r for r in range(hr) if len(grid[r]) > 2 and grid[r][0] and len(set(grid[r])) == 1]
         head_grid = [row for r, row in enumerate(grid[:hr]) if r not in title_rows] or grid[:1]
         heads = _headers(head_grid, len(head_grid))
+        if hr == 1 and not title_rows and _header_is_data(grid[0], grid[1:]):
+            heads, hr = [""] * len(heads), 0
+            self.stats["header_row_was_data"] += 1
         rows = [r + [""] * (len(heads) - len(r)) for r in grid[hr:]]
         tel = self._new(raw, "table", path, text="", headers=heads,
                         image_path=f"crops/{raw['image_file']}" if raw.get("image_file") else None)

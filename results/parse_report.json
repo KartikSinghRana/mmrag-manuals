@@ -6,8 +6,8 @@
    "by_type": {
     "caption": 286,
     "figure": 231,
-    "paragraph": 2162,
-    "procedure_step": 108,
+    "paragraph": 2170,
+    "procedure_step": 100,
     "section_heading": 594,
     "table": 59,
     "table_row": 604,
@@ -24,8 +24,8 @@
    "duplicate_figure_labels": [
     "Figure 10-1"
    ],
-   "procedures": 18,
-   "procedure_steps": 108,
+   "procedures": 17,
+   "procedure_steps": 100,
    "advisories": {
     "NOTE": 10,
     "CAUTION": 1
@@ -51,8 +51,8 @@
    "by_type": {
     "caption": 804,
     "figure": 773,
-    "paragraph": 2817,
-    "procedure_step": 175,
+    "paragraph": 2825,
+    "procedure_step": 167,
     "section_heading": 999,
     "table": 32,
     "table_row": 365,
@@ -69,8 +69,8 @@
    "duplicate_figure_labels": [
     "Figure 4-173"
    ],
-   "procedures": 34,
-   "procedure_steps": 175,
+   "procedures": 32,
+   "procedure_steps": 167,
    "advisories": {
     "NOTE": 25,
     "CAUTION": 5,
@@ -92,8 +92,8 @@
    "by_type": {
     "caption": 348,
     "figure": 332,
-    "paragraph": 1744,
-    "procedure_step": 188,
+    "paragraph": 1749,
+    "procedure_step": 183,
     "section_heading": 494,
     "table": 21,
     "table_row": 298,
@@ -111,8 +111,8 @@
     "Figure 10-52",
     "Figure 10-75"
    ],
-   "procedures": 30,
-   "procedure_steps": 188,
+   "procedures": 29,
+   "procedure_steps": 183,
    "advisories": {
     "NOTE": 10,
     "CAUTION": 7,
@@ -139,8 +139,8 @@
   "table_rows": 1267,
   "captions": 1438,
   "captions_unlinked": 5,
-  "procedures": 82,
-  "procedure_steps": 471,
+  "procedures": 78,
+  "procedure_steps": 450,
   "advisories_total": 65,
   "advisories_in_procedures": 7,
   "refs_detected": 1692,

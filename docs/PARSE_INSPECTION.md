@@ -41,7 +41,9 @@ Two more pages of the sample (30B p276, 32B p447) were rendered but not studied 
 | A stray number before a caption ("65 Figure 10-37.") | 32B p391 | A short prefix before "Figure x-y." is stripped | Fixed |
 | References to panels ("Figure 9-17A") did not resolve | 56 references | The resolver falls back from panel A/B/… to the parent figure | Resolved references rose from 97.6% to 99.6%. That count also included table-row text; the report now counts prose, steps and advisories only, where 1,690 of 1,692 resolve (99.9%) after all fixes. |
 | Multi-page "(continued)" figures and tables shared a label | 30B Figure 10-1; 31B 4-173; 32B 10-52, 10-75 | Each later part gets `meta.continuation_of`; the resolver points to the first part | Expected behaviour, recorded |
-| Numbered lists that are not procedures became steps | 31B p181 (drill bushing types), 32B p434 (light-sport requirements), 30B p350 (safeguards) | Imperative-verb test on each numbered run | 82 procedures with 471 steps. The other lists are paragraphs with `list_number`. |
+| Numbered lists that are not procedures became steps | 31B p181 (drill bushing types), 32B p434 (light-sport requirements), 30B p350 (safeguards) | Imperative-verb test on each numbered run | The other lists are paragraphs with `list_number`. |
+| Definition and explanation lists still passed the imperative test ("Open wiring-any wire…", "Charge rate (higher…)", "If the source maintains…, any variation…") | 32B p213, 31B p438, 31B p484, 30B p394–395 | A conditional opener counts only if an imperative verb follows the comma; "Term-definition" and "Term (explanation)" items and items with a copula or modal in words 2–4 are not instructions | 78 procedures with 450 steps (was 82 / 471); regression cases in `tests/test_structure.py` |
+| A bulleted list set as a table had its first item taken as the header, so every row read "Avgas: …" | 30B p227, p231, p235 (weight-and-balance example values) | If the only header row matches the body in shape (same bullet, or the same value-with-unit pattern in at least half the body cells), it is treated as data and the headers are left empty | 3 tables fixed; each row now reads as its own item. Test: `test_header_row_that_is_data` |
 | A step split by a page break | 31B p181–182 (step 6) | Continuation merge (lower-case start, no closing punctuation) | Fixed; `meta.continued` keeps the second box |
 | Printed page labels missing (Docling puts footers in its furniture layer) | all pages | Read with PyMuPDF from the bottom margin | 944 of 944 pages have a label |
 
@@ -62,5 +64,12 @@ Two more pages of the sample (30B p276, 32B p447) were rendered but not studied 
   65 advisories sit inside a numbered procedure. The graph (Phase 4) therefore also links an
   advisory to its section and to the paragraphs around it, so `graph_expand` can still bring
   it in.
+- **Interleaved two-column text in one paragraph** (31B p984, para-001, discharge indicators).
+  Docling read across both columns, so the paragraph mixes two sentences line by line. It is
+  the only case found; it is left as is and kept out of the QA gold evidence.
+- **Advisories that introduce a list.** A warning ending in ":" (32B p347, "accomplish the
+  following before moving the propeller:") holds only its lead-in sentence; the precautions
+  are the bullet paragraphs that follow it. The graph (Phase 4) attaches those paragraphs to
+  the warning so that retrieving one brings in the rest.
 - **Heading levels for unlisted styles.** Headers in a font not listed in `heading_styles`
   get level 2 (for example the italic, non-bold "Discrete Function", 31B p979).

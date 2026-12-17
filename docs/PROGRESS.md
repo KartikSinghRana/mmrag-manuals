@@ -22,6 +22,27 @@ Long jobs registered so far, with their exact resume commands. Each is safe to r
 
 After changing structure rules, rebuild the element store without Docling: `python -m scripts.build_store`.
 
+## 2026-12-18 — Phase 8a: QA set written, linked and audited
+
+**Done**
+- **150 questions** in `eval/qa_source.yaml` (D-015): text 30, table 30, figure 23, multihop 22, warning 22, unanswerable 23. All were written before any index existed.
+- **Linking:** `python -m eval.link_gold` resolves every evidence quote (0 unresolved) and writes `eval/qa.jsonl` and `eval/link_report.md`. The split is 30 dev / 120 test, stratified by type.
+- **Unanswerable check:** `python -m eval.check_unanswerable` passes 23 of 23. No key term of any unanswerable question occurs in the elements or the raw PDF text (`eval/unanswerable_check.md`).
+- **Audit:** every answer was re-read against its evidence. 3 claims corrected (warn-015, un-020, warn-009) and warn-001 rewritten. Missing step quotes were added to several warning questions. 10 lines that YAML cut at " #" are now quoted, and `link_gold` now rejects an unquoted `#` in free text (new test).
+- **Review page:** `python -m eval.make_review` writes `eval/REVIEW_ME.md`: 25 seeded random questions with evidence text and crop paths, plus 11 more that I flagged as uncertain. The sample IDs are in `eval/review_sample.json` and will be reused for judge calibration.
+- **Parser fixes found while writing questions** (PARSE_INSPECTION, D-014):
+  - The stricter imperative test leaves 78 procedures / 450 steps (was 82 / 471); the removed lists were definitions.
+  - Header rows that are really data: 3 bulleted lists in 30B fixed.
+- **Tests:** 35 pass.
+- **Figure descriptions:** a spot check of 6 descriptions (3 compared with the image) found the layout, labels and numbers right, but with small errors. The Pitts tail wheel was called "tandem landing gear", and one of the two vinyl layers in the windshield figure was missed. Descriptions are therefore used as retrieval text only, never as citable evidence.
+
+**Open**
+- `describe_figures` is still running. Resume: `python -m scripts.jobs run describe_figures`.
+
+**C: free:** 10.41 GB; no project cache on C: has grown (`python -m scripts.check_disk`).
+
+**Next:** Phase 3, the indexes (`embed_text`, `embed_images`, BM25 + FAISS, hybrid retrieval with RRF and the reranker).
+
 ## 2026-12-18 — Phases 1 and 2: corpus selected and parsed
 
 **Done**
@@ -29,7 +50,7 @@ After changing structure rules, rebuild the element store without Docling: `pyth
 - **Profile:** `data/PROFILE.md` has per-chapter counts of figures, references, steps, advisories and text tables.
 - **Selection:** 944 pages, 19 whole chapters (D-013): 30B 232, 31B 469, 32B 243.
 - **Parse job:** `parse` ran over all 944 pages in 10.6 min with 0 failed chunks.
-  - Result: 13,499 typed elements, including 1,336 figures, 112 tables / 1,267 rows, 82 procedures / 471 steps and 65 advisories.
+  - Result: 13,499 typed elements, including 1,336 figures, 112 tables / 1,267 rows, 78 procedures / 450 steps and 65 advisories.
   - All numbers are in `results/parse_report.md`. Design is in D-014.
 - **Manual inspection:** 10 random pages read in full, plus targeted pages (`docs/PARSE_INSPECTION.md`). Fixes made from it:
   - caption linking

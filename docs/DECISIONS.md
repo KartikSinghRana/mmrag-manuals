@@ -144,8 +144,29 @@ Each entry records what was chosen, the alternatives, and why.
   There is a unit test that reproduces the 32B p210 case.
 - **Procedures:** a run of numbered items (1, 2, 3, … in one section) counts as a procedure only if at least half of the items start with an imperative verb (`src/mmrag/parsing/imperative_verbs.txt`).
   - Other numbered lists, such as "types of drill bushing" or the light-sport aircraft requirements, become paragraphs with `meta.list_number`. Otherwise they would create false NEXT_STEP chains.
+  - The imperative test (`is_imperative` in `parsing/structure.py`) was tightened after the QA-set audit found definition lists counted as procedures:
+    - a conditional opener ("If", "When", "After", …) counts only when an imperative verb follows the first comma;
+    - "Term-definition" items ("Wire group-two or more wires…") and "Term (explanation)" items are not instructions;
+    - an item with a copula or modal in words 2–4 ("Charge rate is…") is not an instruction.
+    Result: 78 procedures / 450 steps (was 82 / 471). The removed lists were all definitions or explanations (PARSE_INSPECTION).
+- **Header rows that are really data:** when a table's only header row has the same shape as the body (the same bullet, or the same value-with-unit pattern in at least half of the body cells), it is treated as data and the headers are left empty. This fixed 3 bulleted lists that Docling set as tables (30B p227, p231, p235).
   - An advisory attaches to a procedure if it sits between its steps, just before step 1 (at most one intro paragraph in between), or just after the last step. The position is stored in `meta.advisory_position`.
 - **Continuations:** a paragraph that starts in lower case is merged into the previous paragraph, step or advisory when that one has no closing punctuation. This repairs column and page breaks. Docling already merges within a page.
 - **Text normalization:** the handbooks write fractions as superscript and subscript glyphs (³⁄₁₆), which Docling sometimes turns into "1 /16". Text is normalized to ASCII fractions ("3/16", "1-1/8") by one function, `mmrag.common.text.normalize_fractions`. The numeric verifier uses the same function, so both sides match.
 - **Tables:** each table becomes one `table` element (caption plus markdown) and one `table_row` element per data row. Each row reads "Figure 9-20 (Flared fitting data): Tubing OD: 3/16; …; Torque: 30-40". That way a question about a single value can retrieve the row with its headers and label.
 - **Structure is rebuilt without Docling:** `python -m scripts.build_store` re-runs the rules from the saved chunks in seconds.
+
+## D-015: The QA set is hand-written as evidence quotes, then resolved to element IDs (2026-12-18)
+- **Source of truth:** `eval/qa_source.yaml`. Each question carries a gold answer and verbatim evidence quotes with their PDF page. `python -m eval.link_gold` resolves each quote to element IDs and writes `eval/qa.jsonl`.
+  - The quote is matched as a substring of the normalized element text (lower case, fractions and quotes normalized, punctuation spaced) on the stated page, with neighbouring pages allowed for continued elements.
+  - The most specific element wins: a table row beats its table, a caption beats the surrounding text. A row also adds its table ID and a caption adds its figure ID, so figure accuracy and table recall can both be scored.
+  - The gold set therefore survives re-parsing: changing element IDs only needs a re-link, not a rewrite. A quote that no longer resolves fails the link step loudly.
+- **Written before any index existed** (D-007), from the element text and the rendered pages, so no question was shaped by what the retriever finds.
+- **Type mix:** text 30, table 30, figure 23, multihop 22, warning 22, unanswerable 23 (150). The three handbooks are covered roughly in proportion to their pages. 5 questions need two handbooks (mh-010, mh-014, mh-016, mh-021, warn-006).
+- **Warning questions** ask the procedural question a technician would ask, without mentioning the advisory. `required_warning_ids` lists the advisory the answer must carry, so warning recall tests whether the system brings it in unprompted.
+- **Unanswerable questions** are in-domain and plausible (specific aircraft, part numbers or values the handbooks do not give). Each lists `absent_terms`; `python -m eval.check_unanswerable` checks with a whole-word search that none of them occurs in any element or in the raw PDF text of the selected pages (23 of 23 pass, `eval/unanswerable_check.md`). Five are deliberate near-misses where the corpus covers a neighbouring topic.
+- **Gold avoids known PDF errors:** cells where the PDF itself prints a wrong or garbled value (Figure 9-20 "1-1/8" row, 31B p500 "11/4", 31B p196, the 30B torque table) are not used as gold values.
+- **A few gold answers contain computed values** that are not printed (mh-001 25 gal, mh-008 5/16 in, fig-004 25% MAC). They test simple arithmetic over retrieved values; they are flagged in REVIEW_ME.
+- **Audit:** every answer was re-read against its evidence text before the split was frozen. This found 3 wrong or unsupported claims (warn-015, un-020, warn-009), several answers whose steps lacked a quote (quotes added), 1 answer that mixed two steps (warn-001, rewritten), and 10 lines that YAML silently cut at " #" (now quoted; `link_gold` refuses an unquoted `#` in free text).
+- **Split:** stratified by type, 30 dev / 120 test, seed 20261218. Tuning uses dev only.
+- **Known limitations:** the questions and gold answers were written by Claude (the coding agent), not by an aviation maintenance expert. The human review of `eval/REVIEW_ME.md` is the check on them. Its 25 questions are a seeded sample (`eval/review_sample.json`) that is reused for judge calibration, where the judge's scores are compared with the reviewer's.

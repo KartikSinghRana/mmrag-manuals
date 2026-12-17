@@ -51,8 +51,8 @@ structure rules (DECISIONS D-014, `docs/PARSE_INSPECTION.md`).
 | Table rows | 604 | 365 | 298 | 1267 |
 | Captions | 286 | 804 | 348 | 1438 |
 |   not linked | 5 | 0 | 0 | 5 |
-| Procedures | 18 | 34 | 30 | 82 |
-| Procedure steps | 108 | 175 | 188 | 471 |
+| Procedures | 17 | 32 | 29 | 78 |
+| Procedure steps | 100 | 167 | 183 | 450 |
 | Advisories (NOTE/CAUTION/WARNING) | 11 | 32 | 22 | 65 |
 |   attached to a procedure | 0 | 5 | 2 | 7 |
 | Figure/table refs detected | 340 | 936 | 416 | 1692 |

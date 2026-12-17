@@ -45,7 +45,7 @@ Order of work:
 - [x] Typed elements (13,499):
   - [x] headings with levels from font styles, and a section_path whose chapter comes from the PDF outline
   - [x] paragraphs, with continuations merged
-  - [x] procedure steps (imperative test; 82 procedures)
+  - [x] procedure steps (imperative test; 78 procedures / 450 steps)
   - [x] warnings with severity (65)
   - [x] tables, both full and per row (112 tables / 1,267 rows)
   - [x] figures with crops and `inner_text` (1,336)
@@ -58,11 +58,13 @@ Order of work:
 - [x] Commit
 
 ## Phase 8a: QA set (before tuning)
-- [ ] 150 questions written from rendered pages and raw text, in the target type mix
-- [ ] `eval/link_gold.py`, which resolves quotes to element IDs
-- [ ] A stratified 30 dev / 120 test split
-- [ ] `eval/REVIEW_ME.md`
-- [ ] Commit
+- [x] 150 questions written from rendered pages and raw text, in the target type mix (`eval/qa_source.yaml`, D-015)
+- [x] `eval/link_gold.py`, which resolves quotes to element IDs: 0 unresolved; guards against YAML `#` truncation
+- [x] `eval/check_unanswerable.py`: 23 of 23 unanswerable questions have none of their key terms in the corpus
+- [x] A stratified 30 dev / 120 test split (seed 20261218)
+- [x] Every answer audited against its evidence text; 3 claims corrected, 1 rewrite, missing evidence quotes added
+- [x] `eval/REVIEW_ME.md` (25 seeded random questions + 11 more flagged) via `eval/make_review.py`; the sample is saved in `eval/review_sample.json` for judge calibration
+- [x] Commit
 
 ## Phase 3: Embeddings and index
 - [ ] `embed_text` stage (bge-m3)

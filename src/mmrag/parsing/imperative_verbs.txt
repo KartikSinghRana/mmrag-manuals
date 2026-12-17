@@ -24,5 +24,6 @@ unplug route tie lace wrap solder splice tin wire size gauge mic
 mix prepare pour spread fair impregnate vacuum bag lay-up layup trace transfer scarf patch splice
 glue cement wet squeegee roll fold stitch sew dope tauten shrink iron
 
-# conditional starts that open instruction sentences
-if when after before while once with using to first next then finally
+# sequence words that open instruction sentences ("Next, ..." / "Then ...")
+first next then finally
+# conditional openers ("If ..., remove ...") are handled in structure.is_imperative

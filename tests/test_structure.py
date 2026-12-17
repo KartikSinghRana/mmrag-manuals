@@ -128,6 +128,15 @@ def test_imperative_heuristic():
     assert is_imperative("3. Do not exceed 20 in-lb.")
     assert not is_imperative("1. A maximum takeoff weight of not more than 1,320 pounds")
     assert not is_imperative("2. Commercial-twist lock")
+    # conditional openers count only when an instruction follows the comma
+    assert is_imperative("4. If the rivet head does not come loose, insert a drift punch into the hole")
+    assert not is_imperative("3. If the source maintains a constant voltage, any variation in the load")
+    # definitions and statements are not instructions (32B p213, 31B p438, 30B p395)
+    assert not is_imperative("2. Wire group-two or more wires in the same location")
+    assert not is_imperative("4. Charge rate (higher charge rates generally yield greater capacity).")
+    assert not is_imperative("3. Clean cracks are usually easy to detect.")
+    assert is_imperative("1. Remove the cap (if installed).")
+    assert is_imperative("1. Use self-locking nuts.")
 
 
 def test_fraction_normalization():
@@ -138,3 +147,12 @@ def test_fraction_normalization():
     assert normalize_fractions("20–30 in-lb") == "20-30 in-lb"
     assert normalize_fractions("Figure 4-83 — copper") == "Figure 4-83 — copper"  # em dash kept
     assert clean_text("self­feeding  drills") == "selffeeding drills"
+
+
+def test_header_row_that_is_data():
+    from mmrag.parsing.structure import _header_is_data
+
+    body = [["· Turbine fuel", "6.7 lb/gal"], ["· Lubricating oil", "7.5 lb/gal"], ["· Water", "8.35 lb/gal"]]
+    assert _header_is_data(["· Avgas", "6 lb/gal"], body)  # 30B p227: a bulleted list, not a table header
+    assert not _header_is_data(["Tube OD (in.)", "Aluminum Alloy"], [["1/8", "9-1/2"], ["3/16", "12"]])
+    assert not _header_is_data(["2000", "Black"], [["2001", "Green"], ["2002", "Red"]])  # bare numbers

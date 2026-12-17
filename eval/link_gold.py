@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
@@ -84,6 +85,17 @@ class Linker:
         return self.by_label.get((doc_id, label))
 
 
+def unquoted_hash(raw_text: str) -> list[str]:
+    """A plain YAML scalar is cut at ' #' (comment), silently: 'a #12 drill' loads as 'a'.
+    Free-text fields containing '#' must be quoted."""
+    out = []
+    for n, line in enumerate(raw_text.splitlines(), 1):
+        m = re.match(r"^\s+(question|answer|notes): (.*)$", line)
+        if m and m.group(2)[:1] not in ("\"", "'") and "#" in m.group(2):
+            out.append(f"line {n}: unquoted '#' in {m.group(1)} (YAML would truncate it); quote the value")
+    return out
+
+
 def stratified_split(records: list[dict[str, Any]], n_dev: int, seed: int) -> None:
     by_type: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in records:
@@ -116,9 +128,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--allow-unresolved", action="store_true")
     args = ap.parse_args(argv)
 
-    src = yaml.safe_load(config.path(args.source).read_text(encoding="utf-8"))
+    raw_text = config.path(args.source).read_text(encoding="utf-8")
+    src = yaml.safe_load(raw_text)
     linker = Linker()
-    problems: list[str] = []
+    problems: list[str] = unquoted_hash(raw_text)
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     for q in src["questions"]:
