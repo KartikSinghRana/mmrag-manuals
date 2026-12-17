@@ -1,0 +1,7 @@
+{
+  "kernel_launch_us": 21.0,
+  "bf16_matmul_tflops": 114.5,
+  "qwen2.5_0.5b_bf16_tok_s": 18.8,
+  "qwen2.5_0.5b_nf4_tok_s": 16.2,
+  "qwen3_vl_8b_nf4_tok_s": 9.0
+}

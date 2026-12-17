@@ -1,0 +1,45 @@
+# Python / env
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data: raw PDFs and everything derived from them is rebuilt by scripts
+data/raw/*
+!data/raw/.gitkeep
+data/parsed/*
+!data/parsed/.gitkeep
+data/indexes/
+data/graph/
+data/renders/
+
+# Long-job state, logs, stop file
+work/
+logs/
+STOP
+
+# Model weights / caches (normally outside the repo, but never commit them)
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+*.onnx
+*.npy
+*.npz
+*.faiss
+hf_cache/
+
+# Results: keep tables, charts and analyses; drop bulky per-question traces
+results/raw/
+results/**/*.tmp
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

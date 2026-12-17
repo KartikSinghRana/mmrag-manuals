@@ -1,0 +1,45 @@
+# Model choices (docs/DECISIONS.md D-005, D-006). Change models here, never in code.
+vlm:
+  backend: ollama             # hf | ollama  (hf failed the decode-speed gate: DECISIONS D-010)
+  hf:
+    model_id: Qwen/Qwen3-VL-8B-Instruct
+    fallback_model_id: Qwen/Qwen2.5-VL-7B-Instruct
+    quantization: nf4         # nf4 | none
+    double_quant: true
+    compute_dtype: bfloat16
+    attn_implementation: sdpa
+    skip_quant_modules: [visual, lm_head]   # vision tower + output head stay bf16
+  ollama:
+    # Built by `python -m scripts.setup_ollama_model` from Qwen/Qwen3-VL-8B-Instruct-GGUF
+    # (Q4_K_M + F16 projector). NOT the library tag qwen3-vl:8b = Thinking variant (D-011).
+    model: mmrag-qwen3-vl-8b-instruct
+    think: false                  # sent only if the model reports the "thinking" capability
+    host: http://127.0.0.1:11434
+    num_ctx: 16384
+    keep_alive: 30m
+  image_max_pixels: 1003520   # images are downscaled to at most this many pixels (~1000x1000)
+  generation:
+    max_new_tokens: 512
+    temperature: 0.0          # greedy decoding for everything that is evaluated
+    seed: 1234
+
+text_embedder:
+  model_id: BAAI/bge-m3
+  dtype: float16
+  max_length: 1024
+  batch_size: 32
+  normalize: true
+
+image_embedder:
+  model_id: google/siglip-so400m-patch14-384
+  dtype: float16
+  batch_size: 16
+
+reranker:
+  model_id: BAAI/bge-reranker-v2-m3
+  dtype: float16
+  max_length: 1024
+  batch_size: 16
+
+vram_budget_gb:
+  vlm: 11.0

@@ -1,0 +1,18 @@
+# Normalize line endings: LF in the repo, native on checkout for Windows-only scripts.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binaries
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.npy binary
+*.npz binary
+*.parquet binary
+*.sqlite binary
+*.db binary

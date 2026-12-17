@@ -1,0 +1,14 @@
+# Long-job framework settings (see docs/DECISIONS.md D-008).
+work_dir: work          # per-stage state: work/<stage>/{manifest.json,items/,failed/,runs.jsonl}
+logs_dir: logs          # one log file per run: logs/<stage>-<timestamp>.log
+stop_file: STOP         # create this file (repo root) to stop a running job between items
+max_attempts: 3         # attempts per item before it is left flagged as failed
+log_every_items: 25
+log_every_seconds: 60
+
+# Stage name -> "module:factory". Parameters follow the name, e.g. eval:A:test.
+stages:
+  toy: mmrag.jobs.toy:make
+
+# Order used by `python -m scripts.run_all` (filled in as stages are built).
+pipeline: []

@@ -1,0 +1,123 @@
+# PLAN: phase checklist
+
+The approved plan in full: the master brief (`../claude_code_master_prompt.md`) plus the decisions in `DECISIONS.md`.
+
+Legend:
+- `[x]` done
+- `[ ]` to do
+- `[~]` partial
+- `[-]` deferred, with the reason given
+
+Order of work:
+- The QA set (Phase 8a) is written right after parsing and before any tuning (D-007).
+- **MVP:** Phases 0–5, Phase 8a, and the evaluation of A vs B.
+- **Full:** Phases 6, 7, 8b, 9 and 10.
+
+## Phase 0: Setup
+- [x] Set the cache env vars to D: (persistent), plus TEMP/TMP per process (`scripts/env.ps1`, `mmrag.common.env`)
+- [x] uv + Python 3.11, `pyproject.toml`, `uv.lock`, `requirements.txt`
+- [x] Repo skeleton, `.gitignore`, `.gitattributes`, CLAUDE.md, PLAN/PROGRESS/DECISIONS
+- [x] `git init`
+- [x] `scripts/check_disk.py` (+ the baseline in `logs/disk_baseline.json`)
+- [x] `scripts/check_repo_size.py`
+- [x] `scripts/check_env.py`:
+  - [x] torch, CUDA and sm_120
+  - [x] matmul
+  - [x] bnb `Linear4bit` and a tiny 4-bit model
+  - [x] Qwen3-VL-8B 4-bit image prompt, tok/s and peak VRAM
+  - [x] all models loaded together
+- [x] VLM backend gate decision logged: hf NF4 failed decode speed (9.9 tok/s), Ollama passed (143.7 tok/s) (D-010, D-011)
+- [x] Job framework (`mmrag.jobs`): atomic per-item checkpoints, resume, Ctrl+C, STOP file, logs, `scripts.jobs status|run|stop`
+- [x] Tests: resume after a simulated interrupt, a hard kill in a subprocess, STOP honoured, stale STOP ignored
+- [x] Commit
+
+## Phase 1: Dataset
+- [ ] `scripts/download_data.py` (idempotent, sha256)
+- [ ] `scripts/profile_pdfs.py`, reporting per document and per chapter
+- [ ] Select 600–1,000 pages and record the page ranges in `configs/data.yaml`
+- [ ] `data/SOURCES.md`, `data/DATASET_CARD.md`
+- [ ] `scripts/estimate_runtime.py`, with its table in DATASET_CARD.md
+- [ ] Commit
+
+## Phase 2: Parse
+- [ ] Docling parse stage (resumable, page chunks) + the PyMuPDF fallback
+- [ ] Typed elements:
+  - [ ] headings and section_path (from the PDF outline)
+  - [ ] paragraphs
+  - [ ] procedure steps
+  - [ ] warnings with severity
+  - [ ] tables, both full and per row
+  - [ ] figures with crops
+  - [ ] captions
+- [ ] Image-table transcription stage (if profiling shows image tables)
+- [ ] Figure description stage (VLM, resumable)
+- [ ] `scripts/parse_report.py`
+- [ ] `scripts/inspect_pages.py`, plus a manual inspection of 10 or more pages recorded in PROGRESS.md
+- [ ] Fix the worst parse errors
+- [ ] Commit
+
+## Phase 8a: QA set (before tuning)
+- [ ] 150 questions written from rendered pages and raw text, in the target type mix
+- [ ] `eval/link_gold.py`, which resolves quotes to element IDs
+- [ ] A stratified 30 dev / 120 test split
+- [ ] `eval/REVIEW_ME.md`
+- [ ] Commit
+
+## Phase 3: Embeddings and index
+- [ ] `embed_text` stage (bge-m3)
+- [ ] `embed_images` stage (SigLIP) + the caption/description text embedding
+- [ ] BM25 (bm25s) + FAISS
+- [ ] Hybrid search: RRF, then the reranker
+- [ ] Retrieval sanity script
+- [ ] Commit
+
+## Phase 4: Graph
+- [ ] Edges:
+  - [ ] PART_OF
+  - [ ] NEXT_STEP
+  - [ ] HAS_WARNING
+  - [ ] REFERENCES
+  - [ ] CAPTION_OF
+  - [ ] SPECIFIES
+  - [ ] MENTIONS
+- [ ] `graph_expand` (always includes warnings)
+- [ ] `scripts/graph_report.py` (counts, unresolved references, 5 subgraph PNGs)
+- [ ] Commit
+
+## Phase 5: Configs A and B, plus eval
+- [ ] `answer()` interface, `AnswerResult`
+- [ ] Config A (standard RAG), config B (graph RAG)
+- [ ] `eval/metrics.py`, `eval/run_eval.py` (resumable job stages)
+- [ ] Tuning on dev only
+- [ ] A vs B on test
+- [ ] **MVP commit**
+
+## Phase 6: Agent (C, D)
+- [ ] LangGraph state machine: analyze → route → retrieve → sufficiency (≤2 retries) → generate → verify
+- [ ] Tools: `vector_search`, `table_lookup`, `figure_search`, `graph_expand` (D only)
+- [ ] Commit
+
+## Phase 7: Verify and abstain
+- [ ] Numeric check, figure yes/no check, warning check, abstention
+- [ ] Commit
+
+## Phase 8b: Experiments
+- [ ] Full 2×2 on test, bootstrap 95% CIs
+- [ ] `results/results_table.md`, `results/results.csv`, 3 charts
+- [ ] `results/failure_analysis.md` (at least 15 cases)
+- [ ] Judge calibration: `eval/judge_calibration.jsonl` + `eval/judge_agreement.py`
+- [ ] Commit
+
+## Phase 9: Demo
+- [ ] `app/streamlit_app.py`, `python -m scripts.demo`
+- [ ] Commit
+
+## Phase 10: Docs
+- [ ] README (Mermaid diagram, setup, run_all, long jobs, results, limitations, publishing to GitHub)
+- [ ] `docs/REPORT_NOTES.md`, `docs/VIVA_QA.md`
+- [ ] Commit
+
+## Stretch
+- [ ] Reranker ablation
+- [ ] Error-driven parser fixes
+- [ ] Out-of-domain slice

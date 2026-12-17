@@ -1,0 +1,44 @@
+# Source documents (Phase 1). All candidates are US Government works (public domain,
+# 17 U.S.C. 105). Direct PDF URLs are filled in once verified; until then place the
+# PDF in data/raw/ under `filename` and run `python -m scripts.download_data`, which
+# verifies and records its checksum in data/checksums.json.
+raw_dir: data/raw
+checksums: data/checksums.json
+user_agent: "mmrag-manuals/0.1 (academic research; public-domain document download)"
+
+documents:
+  - doc_id: "30B"
+    title: "Aviation Maintenance Technician Handbook - General (FAA-H-8083-30B)"
+    publisher: "U.S. Department of Transportation, Federal Aviation Administration"
+    license: "Public domain (U.S. Government work, 17 U.S.C. 105)"
+    source_page: "https://www.faa.gov/regulations_policies/handbooks_manuals/aircraft/amt_handbook"
+    url: null
+    filename: "FAA-H-8083-30B.pdf"
+    candidate: true
+  - doc_id: "31B"
+    title: "Aviation Maintenance Technician Handbook - Airframe (FAA-H-8083-31B)"
+    publisher: "U.S. Department of Transportation, Federal Aviation Administration"
+    license: "Public domain (U.S. Government work, 17 U.S.C. 105)"
+    source_page: "https://www.faa.gov/regulations_policies/handbooks_manuals/aircraft/amt_airframe_handbook"
+    url: null
+    filename: "FAA-H-8083-31B.pdf"
+    candidate: true
+  - doc_id: "32B"
+    title: "Aviation Maintenance Technician Handbook - Powerplant (FAA-H-8083-32B)"
+    publisher: "U.S. Department of Transportation, Federal Aviation Administration"
+    license: "Public domain (U.S. Government work, 17 U.S.C. 105)"
+    source_page: "https://www.faa.gov/regulations_policies/handbooks_manuals/aircraft/amt_powerplant_handbook"
+    url: null
+    filename: "FAA-H-8083-32B.pdf"
+    candidate: true
+  - doc_id: "AC43"
+    title: "AC 43.13-1B Acceptable Methods, Techniques, and Practices - Aircraft Inspection and Repair"
+    publisher: "U.S. Department of Transportation, Federal Aviation Administration"
+    license: "Public domain (U.S. Government work, 17 U.S.C. 105)"
+    source_page: "https://www.faa.gov/regulations_policies/advisory_circulars"
+    url: null
+    filename: "AC_43.13-1B.pdf"
+    candidate: true
+
+# Corpus selection (filled in after profiling): physical 1-based page ranges per doc.
+selection: {}

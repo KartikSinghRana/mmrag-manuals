@@ -1,0 +1,85 @@
+{
+  "time": "2026-12-17T23:39:49",
+  "checks": {
+    "torch_cuda": {
+      "ok": true,
+      "python": "3.11.18",
+      "torch": "2.11.0+cu128",
+      "cuda_runtime": "12.8",
+      "device": "NVIDIA GeForce RTX 5080",
+      "capability": "12.0",
+      "arch_list": [
+        "sm_75",
+        "sm_80",
+        "sm_86",
+        "sm_90",
+        "sm_100",
+        "sm_120"
+      ],
+      "vram_total_gb": 15.89,
+      "vram_free_gb_at_start": 14.64,
+      "sdpa_available": true,
+      "seconds": 30.1
+    },
+    "gpu_matmul": {
+      "ok": true,
+      "bf16_tflops": 101.8,
+      "max_abs_err_vs_cpu_fp32": 3.814697265625e-06,
+      "seconds": 2.5
+    },
+    "bnb_linear4bit": {
+      "ok": true,
+      "bitsandbytes": "0.51.0",
+      "relative_error_vs_bf16": 0.0908,
+      "seconds": 5.3
+    },
+    "tiny_4bit_model": {
+      "ok": true,
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "answer": "42",
+      "footprint_gb": 0.42,
+      "seconds": 30.4
+    },
+    "vlm_ollama": {
+      "model": "mmrag-qwen3-vl-8b-instruct",
+      "load_seconds": 0.2,
+      "image_answer": "The text label is \"BRAKE CALIPER\" and the circle is red.",
+      "image_prompt_tokens": 1102,
+      "image_latency_s": 131.42,
+      "decode_tokens": 252,
+      "decode_seconds": 1.75,
+      "decode_tok_per_s": 143.7,
+      "card_used_gb_after_load": 11.09,
+      "vram_used_by_vlm_gb": 8.95,
+      "budget_gb": 11.0,
+      "within_budget": true,
+      "ok": true,
+      "image_answer_correct": true,
+      "gate_decode_ok": true,
+      "seconds": 133.8
+    },
+    "all_models_together": {
+      "vlm_loaded_too": true,
+      "text_dim": 1024,
+      "rerank_scores": [
+        0.906,
+        0.0
+      ],
+      "image_dim": 1152,
+      "peak_allocated_gb": 3.8,
+      "card_used_gb_incl_other_apps": 14.49,
+      "card_free_gb": 1.4,
+      "ok": true,
+      "seconds": 55.5
+    },
+    "disk": {
+      "ok": false,
+      "c_free_gb": 5.14,
+      "warnings": [
+        "C: free space dropped 6.83 GB since the baseline."
+      ],
+      "seconds": 1.0
+    }
+  },
+  "all_ok": false
+}

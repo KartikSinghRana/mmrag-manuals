@@ -1,0 +1,107 @@
+# DECISIONS
+
+Each entry records what was chosen, the alternatives, and why.
+
+## D-001: Native Windows only; the repo lives in the open workspace (2026-12-16)
+- **Chosen:** the repo is at `D:\NTCC Capstone Project\mmrag-manuals` (the user's choice). `[tool.uv] environments` is limited to `win32`.
+- **Alternatives:** `C:\dev\mmrag-manuals` (the brief's example); `D:\dev\mmrag-manuals`; the workspace root itself.
+- **Why:**
+  - C: has only about 12 GB free.
+  - The subfolder keeps everything inside the open VS Code workspace.
+  - The path has a space, so all code uses `pathlib` and the PowerShell commands quote paths. If a tool ever fails on the space, the fallback is a junction to a no-space path, which would be logged here.
+  - Long paths are already enabled (`LongPathsEnabled=1`).
+
+## D-002: All large caches and temp files on D: (2026-12-16)
+- **Chosen:**
+  - Persistent user env vars: `HF_HOME=D:\hf_cache`, `UV_CACHE_DIR=D:\uv_cache`, `UV_PYTHON_INSTALL_DIR=D:\uv_python`, `PIP_CACHE_DIR=D:\pip_cache`, `TORCH_HOME=D:\torch_cache`, `TRITON_CACHE_DIR=D:\triton_cache`. `OLLAMA_MODELS=D:\ollama_models` is added only if Ollama gets installed.
+  - TEMP/TMP is `D:\tmp`, set **per process only**, in `scripts\env.ps1` and `mmrag.common.env.setup()`.
+  - `scripts/check_disk.py` watches the known C: cache locations against a baseline.
+- **Alternatives:** setting TEMP globally for the user, which would affect every app; leaving the defaults on C:.
+- **Why:** this is the user's instruction. The torch, model and Docling downloads total tens of GB.
+
+## D-003: Python 3.11 via uv, pinned by uv.lock (2026-12-16)
+- **Chosen:**
+  - uv 0.13.13, already present in the user site of the system Python 3.10, runs `uv python install 3.11` (giving 3.11.18 on D:).
+  - `pyproject.toml` has lower bounds; `uv.lock` and the exported `requirements.txt` pin exact versions.
+  - torch and torchvision come from the explicit index `download.pytorch.org/whl/cu128`.
+- **Alternatives:** venv + pip; conda.
+- **Why:** uv gives fast, reproducible installs, with a lock file that pins the platform-specific CUDA wheels.
+- **Locked key versions:** torch 2.11.0+cu128, torchvision 0.26.0+cu128, transformers 5.27.1, bitsandbytes 0.51.0, docling 2.159.1, sentence-transformers 6.3.0, faiss-cpu 1.16.1, langgraph 1.3.3, streamlit 1.68.0, bm25s 0.3.17.
+
+## D-004: Exact vector search with FAISS IndexFlatIP, and BM25 with bm25s (2026-12-16)
+- **Alternatives:** Qdrant local mode; ChromaDB.
+- **Why:**
+  - The corpus is about 10–30k elements, so exact inner-product search takes milliseconds.
+  - faiss-cpu ships Windows wheels and needs no server.
+  - bm25s is fast and pure numpy.
+
+## D-005: sentence-transformers for bge-m3 and bge-reranker-v2-m3 (2026-12-16)
+- **Alternatives:** FlagEmbedding.
+- **Why:** it has fewer dependencies. Only the dense bge-m3 vectors are needed, because BM25 covers the lexical side. CrossEncoder supports the reranker directly.
+
+## D-006: The VLM sits behind a backend interface (`hf` or `ollama`) (2026-12-16)
+- **Chosen:** default HF transformers + bitsandbytes NF4 for Qwen3-VL-8B-Instruct. Phase 0 gates it on: loading, VRAM of 11 GB or less, and decode speed of at least about 15 tok/s.
+- **Fallback:** Ollama `qwen3-vl:8b`.
+- **Why:** no source confirmed bnb 4-bit on sm_120 under Windows. Switching backends is one config value.
+- **Outcome of the gate:** recorded below in D-0xx after `scripts/check_env.py` runs.
+
+## D-007: The QA set is written right after parsing, before indexing and tuning (2026-12-16)
+- **Chosen:** each QA record stores verbatim evidence quotes and their pages. `eval/link_gold.py` resolves them to element IDs.
+- **Alternatives:** writing the QA set in Phase 8, as in the brief's ordering; storing element IDs directly.
+- **Why:** the questions must come from the pages, never from the retriever's output. Quotes keep the gold set valid even when parsing is re-run and element IDs shift.
+
+## D-008: The long-job framework (2026-12-16)
+- **Chosen:**
+  - Every slow stage is a `Stage` with stable item keys.
+  - Each item is checkpointed to `work/<stage>/items/<key>.json` by writing a `.tmp` file, flushing and fsyncing it, then calling `os.replace`.
+  - `assemble()` sorts by key, so output is identical whether or not a run was interrupted.
+  - A run stops on Ctrl+C (once to stop gracefully, twice to stop immediately) or on a repo-root `STOP` file. The file is honoured only if it is newer than the run's start time.
+  - Failed items are retried up to `max_attempts` times.
+- **Embedding exception:** vectors are computed in GPU batches (default 32) for throughput, but each vector is committed as its own item file. A kill loses at most the batch in flight, about one second of work.
+- **Alternatives:** SQLite as the checkpoint store; one appended JSONL file.
+- **Why:** this is the user's requirement (per-item atomic writes, resumable by re-running the same command). One file per item is the simplest store that is provably crash-safe on NTFS.
+
+## D-009: Hub kernels are disabled (`USE_HUB_KERNELS=NO`) (2026-12-16)
+- **Problem:** transformers 5.27 calls `kernelize()` by default during `from_pretrained`. That downloads `kernels-community/liger-kernels`, which imports `triton`, and triton has no Windows build in this environment, so model loading crashed with `ModuleNotFoundError: triton`.
+- **Chosen:** `mmrag.common.env.setup()` sets `USE_HUB_KERNELS=NO` before any HF import, and plain PyTorch SDPA is used.
+- **Alternatives:** installing `triton-windows`; passing `use_kernels=False` at every call site.
+- **Why:** this is one switch in one place, and it also avoids running kernel code downloaded from the Hub.
+
+## D-010: Ollama is the VLM backend; HF + bitsandbytes failed the decode-speed gate (2026-12-16)
+- **Measured** by `python -m scripts.check_env` (`results/env_check.json`) and `python -m scripts.bench_decode --vlm` (`results/bench_decode.json`):
+  - Qwen3-VL-8B-Instruct in bnb NF4 loads and works: it correctly read the label and colour in the test image, and peak VRAM was 6.33 GB.
+  - It **decodes at only 9.0–9.9 tok/s**, below the gate of 15.
+- **Root cause:** not bitsandbytes.
+  - Kernel launch latency on this Windows/WDDM machine is about 21 µs, and the hardware itself is fine (114 TFLOPS bf16 matmul).
+  - Eager-mode transformers decoding issues about 1,000+ small kernel launches per token, so it is launch-bound. Even Qwen2.5-0.5B in plain bf16 decodes at only 18.8 tok/s (16.2 tok/s in NF4).
+  - CUDA graphs via torch.compile need triton or inductor for most backends, and their interaction with bnb is fragile.
+- **Chosen:** Ollama 0.40.22, installed to `D:\ollama` with models in `D:\ollama_models`, serving Qwen3-VL-8B-Instruct as a 4-bit GGUF (the model `mmrag-qwen3-vl-8b-instruct`; see D-011 for why it isn't the library tag `qwen3-vl:8b`). llama.cpp uses fused kernels and CUDA graphs. The switch is `vlm.backend: ollama` in `configs/models.yaml`.
+- **Kept in-process (PyTorch):** the bge-m3 embedder, the bge-reranker-v2-m3 reranker and SigLIP. These are batched encoder forward passes, where launch overhead is amortised.
+- **Note:** `D:\ollama_models` already existed with the user's own models (nomic-embed-text, qwen3.5). They are left untouched.
+- **Outcome of the gate with Ollama** (`check_env --backend ollama`, 2026-12-17, model `mmrag-qwen3-vl-8b-instruct`):
+
+  | Measure | Result |
+  |---|---|
+  | Decode speed | **143.7 tok/s**, compared with 9.9 for HF NF4 |
+  | VRAM used by the VLM | 8.95 GB (budget: 11) |
+  | Image answer | correct: "BRAKE CALIPER", red |
+  | VLM + bge-m3 + reranker + SigLIP loaded together | 1.4 GB of the card still free, with about 3 GB used by other apps |
+
+  **The gate passes.**
+- **Caveat:** the first image request after loading took about 130 s (model and projector load plus first CUDA setup). Later calls are fast. Long jobs warm the model once before timing.
+
+## D-011: The VLM is built from Qwen's official Instruct GGUF, not the Ollama library tag (2026-12-17)
+- **Problem 1:** the Ollama library tag `qwen3-vl:8b` is the **Thinking** variant (`/api/show` reports the parent model `...8b-thinking-q4_K_M` and the capability `thinking`). It spent the whole token budget on hidden reasoning and returned an empty answer. The brief specifies Qwen3-VL-8B-**Instruct**.
+- **Problem 2:** `ollama pull qwen3-vl:8b-instruct` stalled repeatedly at 0% on this connection (the server log shows "part N stalled; retrying"). Hugging Face downloads ran normally.
+- **Chosen:** `python -m scripts.setup_ollama_model` downloads `Qwen/Qwen3-VL-8B-Instruct-GGUF` (`Qwen3VL-8B-Instruct-Q4_K_M.gguf` plus `mmproj-Qwen3VL-8B-Instruct-F16.gguf`) into HF_HOME and runs `ollama create mmrag-qwen3-vl-8b-instruct`. The Modelfile has two `FROM` lines, `RENDERER`/`PARSER qwen3-vl-instruct`, and `temperature 0`. The resulting model reports the capabilities completion, vision and tools, with no thinking.
+- **Safeguard:** `OllamaVLM` checks the model's capabilities when it starts. It refuses models without vision, and it sends `think: false` if a thinking-capable model is ever configured.
+- **Why:** these are the official Qwen weights, the setup is reproducible from a fresh clone, and the model matches the brief.
+
+## D-012: The CUDA JIT cache is redirected to D: (`CUDA_CACHE_PATH=D:\cuda_cache`) (2026-12-17)
+- **Found:** `%APPDATA%\NVIDIA\ComputeCache` on C: grew by 0.5 GB during the Phase 0 GPU runs. CUDA caches PTX→SASS compilations there for sm_120.
+- **Chosen:**
+  - `CUDA_CACHE_PATH=D:\cuda_cache` is set as a persistent user variable and as a default in `env.setup()` and `env.ps1`.
+  - The Ollama server was restarted so it picks up the change.
+  - `check_disk` now watches the CUDA cache and Ollama's app-data folder.
+- **Also found:** C: free space fell by about 5.6 GB between 16 and 17 Dec. `check_disk --who` attributes it to other software: a 10 GB DirectX shader cache, a 5.6 GB `app.skuza.vodka` DirectStorage cache, a 2 GB NVIDIA DX cache, and Discord/Spotify/VS Code updates. None of it came from this project.
+- **Change to the check:** `check_disk` now **fails only when a folder this project could write to has grown**. A drop in overall C: free space is reported as a note, with `--who` available for attribution. The old baseline is kept as `logs/disk_baseline_2026-12-16.json`, and a new one was saved at 2026-12-17 23:48 (C: free 6.41 GB).
