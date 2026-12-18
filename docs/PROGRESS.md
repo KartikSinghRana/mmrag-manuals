@@ -21,8 +21,34 @@ Long jobs registered so far, with their exact resume commands. Each is safe to r
 | `describe_figures` | One VLM description per figure crop (1,336 items) | `python -m scripts.jobs run describe_figures` | 34.4 min |
 | `embed_text` | bge-m3 over the retrieval units; assembles dense + BM25 index (9,965 texts) | `python -m scripts.jobs run embed_text` | 3.1 min |
 | `embed_images` | SigLIP over the figure crops (1,336) | `python -m scripts.jobs run embed_images` | 2.9 min |
+| `eval:<cfg>:<split>` | Answers every question of a split with config A/B/C/D (`results/raw/eval_<cfg>_<split>.jsonl`) | `python -m scripts.jobs run eval:D:test` | dev, 30 questions, including model load: A 1.9 min, B 2.1 min, C 3.5 min, D 3.5 min |
+| `judge:<cfg>:<split>` | LLM judge scores for one config's answers (`results/raw/judge_<cfg>_<split>.jsonl`) | `python -m scripts.jobs run judge:D:test` | dev, 30 answers: 0.4–0.5 min per config |
+
+Everything in order (resumable; stops at the first stage that stops or fails): `python -m scripts.run_all`.
 
 After changing structure rules, rebuild the element store without Docling: `python -m scripts.build_store`, then re-run `embed_text` (only changed texts are re-embedded) and `python -m scripts.build_graph` (seconds).
+
+## 2026-12-18 — Phases 5, 6, 7 and 9: configs A–D, agent, verifier, evaluation, demo
+
+**Done**
+- **One entry point:** `mmrag.pipeline.answer(question, config, verify)` for A (standard RAG), B (graph RAG), C (LangGraph agent + verifier) and D (agent + graph + verifier). All four share the prompt, the context budget and the generator (D-018).
+- **Agent** (`src/mmrag/agent/`): analyze → route → retrieve → sufficiency (≤ 2 extra rounds) → generate → verify. Tools: `vector_search`, `table_lookup`, `figure_search`, `warning_search`; D adds `graph_expand`.
+- **Verifier** (`src/mmrag/verification/verifier.py`): citations, numbers with units, a yes/no VLM figure check, one repair round and then abstention. D also appends graph-linked advisories the answer left out.
+- **Evaluation:** `eval:<cfg>:<split>` and `judge:<cfg>:<split>` job stages. `eval.report` (bootstrap CIs, paired differences), `eval.charts` (3 PNGs), `eval.failures` (failure cases with traces), `eval.judge_calibration` + `eval.judge_agreement` (human vs judge).
+- **Dev 2×2** (`results/results_table.md`):
+  - Warning recall: A 0.21, B 0.63, C 1.00, D 1.00.
+  - Abstention recall: A/B 0.80, C/D 1.00. D abstained on one answerable question (mh-015) after a failed repair, so its abstention precision is 0.83.
+  - Judge fully correct: A 0.87, B 0.90, C 0.97, D 0.93.
+  - Latency p50: A 1.8 s, B 1.9 s, C 4.5 s, D 4.7 s.
+- **Dev-only tuning, then frozen** before any test run. D-018 lists every dev-driven change. un-015 was replaced because it was partly answerable (the split is unchanged).
+- **Demo:** `python -m scripts.demo` opens the Streamlit app (`app/streamlit_app.py`). It shows the answer with numbered citations, the figure crops, the source page with the cited element outlined, the trace, and latency/calls/tokens. Two AppTest checks run without models (`tests/test_demo_app.py`).
+- **`python -m scripts.run_all`:** builds everything, evaluates both splits and writes the reports. Resumable.
+- **Tests:** 62 pass.
+- `results/raw/eval_*.jsonl` and `judge_*.jsonl` are now committed (a few MB), so every table and chart can be regenerated without a GPU.
+
+**C: free:** 8.92 GB (other software freed space since the last entry; no project cache on C: grew).
+
+**Next:** the test 2×2 and judges (running), then the report, charts, failure analysis, judge calibration, README, REPORT_NOTES and VIVA_QA.
 
 ## 2026-12-18 — Phases 3 and 4: indexes and graph
 

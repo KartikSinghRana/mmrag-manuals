@@ -565,3 +565,16 @@ Reviewer: [ ] correct  [ ] needs a fix: ______
 - evidence: none (unanswerable)
 
 Reviewer: [ ] correct  [ ] needs a fix: ______
+
+### un-015 · unanswerable · dev
+
+**Q:** What is the hot section inspection interval for a Garrett TFE731 turbofan engine?
+
+**Gold answer:** Not covered by the corpus. The handbooks do not mention the TFE731 or give engine-specific hot section inspection intervals.
+
+**Why I am unsure:** Replaced after the dev run: the earlier question (magnetic chip detector on a turbine engine) was partly answerable; the term check had missed the plural 'chip detectors'. Near-miss: 32B p415 describes hot section inspection in general.
+
+- author notes: Replaced 2026-12-18: the earlier un-015 (magnetic chip detector on a turbine engine) was partly answerable (32B p329 'magnetic chip detectors', 32B p428 'check magnetic plugs'); the term check had missed the plural.
+- evidence: none (unanswerable)
+
+Reviewer: [ ] correct  [ ] needs a fix: ______

@@ -13,6 +13,8 @@ stages:
   describe_figures: mmrag.parsing.describe:make
   embed_text: mmrag.indexing.embed:make_text
   embed_images: mmrag.indexing.embed:make_images
+  eval: eval.run_eval:make
+  judge: eval.judge:make
 
 # Order used by `python -m scripts.run_all` (filled in as stages are built).
 pipeline:

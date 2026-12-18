@@ -220,3 +220,33 @@ Each entry records what was chosen, the alternatives, and why.
   3. Elements added this way bring only their own and their procedure's advisories, not their whole section's.
 - **Structural dev check:** expanding from the gold evidence alone reaches 5 of 7 required advisories on the dev questions that need one. The misses are advisories several pages from the evidence (e.g. warn-011: evidence p687, caution p690). No edge connects them, so they must come from retrieval or from the agent's second search.
 
+
+## D-018: One prompt for all configs; the agent and the verifier; how the metrics are computed (2026-12-18)
+- **Shared generation** (`configs/pipeline.yaml`, `generation/prompt.py`). All four configs use the same system prompt, context budget (8 content items, 14,000 characters, 1,800 per item), image budget (the crops of the top 2 figures in the context are attached) and generator. They differ only in how the context is chosen.
+  - Advisories always go into a separate "Safety advisories" block.
+  - Every answer ends with an "Advisories:" section that lists the applicable advisories with citations, or says "none". This makes advisory inclusion explicit and measurable.
+- **Config A:** the top 8 hybrid hits.
+- **Config B:** the top 6 hybrid hits are the graph seeds. The pool is the hybrid hits plus the graph-added elements, reranked with the same cross-encoder. The context takes the top 8 from the pool, plus up to 4 graph advisories (element/procedure-level before section-level). The pool always contains A's candidates.
+- **Agent, configs C and D** (`agent/`, LangGraph). Nodes: analyze (LLM, JSON plan), route (rules), retrieve, sufficiency (LLM, at most 2 extra rounds), generate, verify.
+  - Tools: `vector_search`, `table_lookup`, `figure_search`, and `warning_search` (advisories only, used when the plan says the question is about doing a task). D also has `graph_expand`, used as in B.
+  - The context interleaves the best hits of every query, round robin with the original question first, so each part of a multi-part question reaches the generator.
+- **Verifier, on for C and D only** (`verification/verifier.py`, `configs/verify.yaml`). The 2×2 is graph × (agent + verifier).
+  - Checks: the answer has citations; every number with a unit occurs in a cited excerpt; the VLM answers yes/no for one cited figure.
+  - Table rows carry units in their headers, so a bare number also counts when the same excerpt names the unit.
+  - A failed check triggers one regeneration with the failure as feedback; if it fails again, the system abstains.
+  - D also appends advisories that the graph attaches to a cited element or its procedure when the answer left them out.
+- **Abstention:** the answer starts with `INSUFFICIENT_EVIDENCE`, or its first sentence says the excerpts do not contain the answer. On dev the model often declined in prose instead of using the token (un-009, un-013). Both forms count.
+- **Recall@k uses the context actually given to the generator, for every config.** The plan said that for the agent it would be "the union of retrieved items in order of first retrieval". That would credit the agent for items it retrieved but never gave the generator, and it is not comparable with A and B. The retrieval order is kept in the trace.
+- **Figure accuracy = a gold figure is among the figures the answer cites.** On dev, mh-015 cited a different rivet chart that also supports the answer. This metric is strict where several figures are valid.
+- **Warning recall** = the share of required advisories the answer cites, or restates (at least half of an advisory's content words appear in the answer). `advisories_cited` (mean advisories per answer) is reported next to it, so adding many advisories is visible.
+- **Judge** (`eval/judge.py`): Qwen3-VL-8B, the generator's own model, scores correctness (against the gold answer) and faithfulness (against the excerpts the generator saw) on 0/1/2 at temperature 0. Abstentions are scored by rule. Its bias toward its own outputs is a stated limitation; `eval/judge_calibration.jsonl` and `eval/judge_agreement.py` measure agreement with a human on the 25 REVIEW_ME questions.
+- **Dev-only iteration, then frozen.** Changes made after dev runs:
+  - the Advisories section;
+  - the stricter abstention instruction and prose-decline detection;
+  - "cite the figure too";
+  - "when in doubt, include the advisory";
+  - the row→table expansion in `graph_expand`;
+  - the agent's `warning_search`.
+
+  The test split was not run until these settings were frozen.
+- **QA fix found on dev:** the original un-015 was partly answerable. `check_unanswerable` missed the plural "chip detectors" and is now plural-aware. The question was replaced under the same id; the split is unchanged.

@@ -1201,9 +1201,10 @@ questions:
 
 - id: un-015
   type: unanswerable
-  question: How is a magnetic chip detector inspected on a turbine engine?
-  answer: Not covered by the corpus.
-  absent_terms: ["chip detector"]
+  question: What is the hot section inspection interval for a Garrett TFE731 turbofan engine?
+  answer: Not covered by the corpus. The handbooks do not mention the TFE731 or give engine-specific hot section inspection intervals.
+  absent_terms: ["TFE731", "Garrett"]
+  notes: "Replaced 2026-12-18: the earlier un-015 (magnetic chip detector on a turbine engine) was partly answerable (32B p329 'magnetic chip detectors', 32B p428 'check magnetic plugs'); the term check had missed the plural."
 
 - id: un-016
   type: unanswerable

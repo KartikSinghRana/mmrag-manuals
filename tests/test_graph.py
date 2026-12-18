@@ -30,7 +30,7 @@ def elements():
            meta={"advisory_position": "within"}),
         el("s3", "procedure_step", 5, "3. Pressure test the system.", procedure_id="P1", step_number=3),
         el("t1", "table", 6, "Figure 9-20. Flared fitting data.", figure_label="Figure 9-20"),
-        el("r1", "table_row", 7, "Figure 9-20: Nut: AN818; Torque: 135-150", table_id="t1"),
+        el("r1", "table_row", 7, "Figure 9-20: Nut: AN818; Torque (in-lb): 135-150", table_id="t1"),
         el("c1", "caption", 8, "Figure 9-20. Flared fitting data.", meta={"caption_of": "t1", "label": "Figure 9-20"}),
         el("w2", "warning", 9, "Warning: Before moving the propeller, accomplish the following:", severity="WARNING",
            sec=["Ch 9: Fluid Lines", "Propellers"]),
@@ -77,6 +77,7 @@ def test_expand_follows_references_and_entity_bridges_within_budget():
     tight = dict(CFG["expand"], max_added=1)
     exp = graph_expand(g, ["p1"], tight)
     assert len(exp.added) == 1 and "w1" in exp.warnings  # advisories are never cut by the budget
+    assert "t1" in graph_expand(g, ["r1"], CFG["expand"]).added  # a row brings its whole table
 
 
 def test_entity_patterns_and_vocabulary():

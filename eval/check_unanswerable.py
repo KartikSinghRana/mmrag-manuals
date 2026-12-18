@@ -28,7 +28,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _rx(term: str) -> re.Pattern[str]:
-    words = [re.escape(w) for w in term.split()]
+    """Whole-word, case-insensitive, words joined by spaces or hyphens. A word that ends in a
+    letter also matches its plural ("chip detector" matches "chip detectors")."""
+    words = [re.escape(w) + (r"(?:s|es)?" if w[-1:].isalpha() else "") for w in term.split()]
     return re.compile(r"(?<![A-Za-z0-9])" + r"[\s\-]+".join(words) + r"(?![A-Za-z0-9])", re.I)
 
 

@@ -88,21 +88,21 @@ Order of work:
 - [x] Commit
 
 ## Phase 5: Configs A and B, plus eval
-- [ ] `answer()` interface, `AnswerResult`
-- [ ] Config A (standard RAG), config B (graph RAG)
-- [ ] Generator evidence = caption + labels for figures; VLM descriptions only labelled as machine-written (D-016)
-- [ ] `eval/metrics.py`, `eval/run_eval.py` (resumable job stages)
-- [ ] Tuning on dev only
+- [x] `answer()` interface, `AnswerResult`
+- [x] Config A (standard RAG), config B (graph RAG)
+- [x] Generator evidence = caption + labels for figures; VLM descriptions only labelled as machine-written (D-016)
+- [x] `eval/metrics.py`, `eval/run_eval.py` (resumable job stages), `eval/judge.py`, `eval/report.py`
+- [x] Tuning on dev only (D-018 lists every dev-driven change), then frozen
 - [ ] A vs B on test
 - [ ] **MVP commit**
 
 ## Phase 6: Agent (C, D)
-- [ ] LangGraph state machine: analyze → route → retrieve → sufficiency (≤2 retries) → generate → verify
-- [ ] Tools: `vector_search`, `table_lookup`, `figure_search`, `graph_expand` (D only)
+- [x] LangGraph state machine: analyze → route → retrieve → sufficiency (≤2 retries) → generate → verify
+- [x] Tools: `vector_search`, `table_lookup`, `figure_search`, `warning_search`, `graph_expand` (D only)
 - [ ] Commit
 
 ## Phase 7: Verify and abstain
-- [ ] Numeric check, figure yes/no check, warning check, abstention
+- [x] Numeric check, figure yes/no check, warning check (graph-linked advisories appended in D), abstention
 - [ ] Commit
 
 ## Phase 8b: Experiments
@@ -113,7 +113,7 @@ Order of work:
 - [ ] Commit
 
 ## Phase 9: Demo
-- [ ] `app/streamlit_app.py`, `python -m scripts.demo`
+- [x] `app/streamlit_app.py`, `python -m scripts.demo` (AppTest checks in tests/test_demo_app.py)
 - [ ] Commit
 
 ## Phase 10: Docs

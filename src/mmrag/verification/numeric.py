@@ -151,15 +151,34 @@ class NumericCheck:
     unsupported: list[Quantity]
 
 
+def units_in(text: str) -> set[str]:
+    """Canonical units written anywhere in `text` (e.g. in a table header "Torque (in-lb)")."""
+    return {u for u in (normalize_unit(m.group(0)) for m in _UNIT_RE.finditer(normalize_numeric_text(text))) if u}
+
+
+def bare_numbers(text: str) -> set[str]:
+    out: set[str] = set()
+    for m in _QTY_RE.finditer(normalize_numeric_text(text)):
+        for g in (1, 2):
+            if m.group(g):
+                out.add(normalize_number(m.group(g)))
+    return out
+
+
 def check_numeric_claims(answer: str, evidence_texts: list[str]) -> NumericCheck:
-    """Every quantity in `answer` must occur in at least one evidence text."""
+    """Every quantity in `answer` must occur in at least one evidence text: as a number with
+    that unit, or (tables put the unit in the column header) as a bare number in an evidence
+    text that also contains that unit."""
     claims = extract_quantities(answer)
     support: set[tuple[str, str]] = set()
+    loose: set[tuple[str, str]] = set()
     for t in evidence_texts:
         support |= quantity_keys(t)
+        us = units_in(t)
+        loose |= {(n, u) for n in bare_numbers(t) for u in us}
     # Accept "deg" in the answer when the evidence says degF/degC and vice versa.
     def ok(q: Quantity) -> bool:
-        if q.key in support:
+        if q.key in support or q.key in loose:
             return True
         if q.unit == "deg":
             return (q.value, "degF") in support or (q.value, "degC") in support

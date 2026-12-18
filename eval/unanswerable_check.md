@@ -20,7 +20,7 @@ pages. A question passes when none of its terms occurs.
 | un-012 | Which shielding gas is used when TIG welding aluminum? | TIG, shielding gas, argon | none | pass |
 | un-013 | What color is MIL-PRF-87257 hydraulic fluid? | 87257 | none | pass |
 | un-014 | What is the maximum fuel pressure for the Rotax 912 iS engine? | 912 iS | none | pass |
-| un-015 | How is a magnetic chip detector inspected on a turbine engine? | chip detector | none | pass |
+| un-015 | What is the hot section inspection interval for a Garrett TFE731 turbofan engine? | TFE731, Garrett | none | pass |
 | un-016 | What is the dry weight of a CFM56-7B turbofan engine? | CFM56 | none | pass |
 | un-017 | What is the ignition timing, in degrees before top dead center, for a Continental IO-520 engine? | IO-520 | none | pass |
 | un-018 | How are the flaps rigged on a Piper PA-28? | PA-28, flap rigging | none | pass |

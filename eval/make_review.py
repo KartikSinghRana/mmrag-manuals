@@ -40,6 +40,7 @@ UNSURE: dict[str, str] = {
     "un-004": "Near-miss: brake wear indicators are described generally (31B p775, p780), with no A320 value.",
     "un-013": "Near-miss: MIL-H-5606 colour is given (red), and 'some synthetic fluids are purple or green'; 87257 is not mentioned.",
     "un-019": "Near-miss: chromic acid contact times (30B p343, 5 to 20 minutes) exist for a different treatment.",
+    "un-015": "Replaced after the dev run: the earlier question (magnetic chip detector on a turbine engine) was partly answerable; the term check had missed the plural 'chip detectors'. Near-miss: 32B p415 describes hot section inspection in general.",
     "un-020": "Near-miss: propeller dynamic balancing with an analyzer (32B p311-312) is covered; helicopter rotor balancing is not.",
 }
 

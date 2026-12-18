@@ -1,0 +1,30 @@
+# Agent configs C (no graph tools) and D (with graph_expand). Phase 6.
+max_retries: 2                  # extra retrieval rounds after a negative sufficiency check
+max_subqueries: 3
+tool_k: 8                       # hits per search tool call
+n_seeds: 6                      # D: top pool items used as graph_expand seeds
+max_advisories: 4               # D: graph advisories added to the context (same as config B)
+sufficiency_items: 10           # evidence items shown to the sufficiency check
+sufficiency_item_chars: 400
+
+analyze_prompt: |
+  Plan a search of aircraft maintenance handbooks for this question.
+  Question: {question}
+
+  Reply with JSON only:
+  {{"kind": "<one of: fact, table, figure, procedure, multipart>",
+    "subqueries": ["<1 to 3 short search queries that together cover every part of the question>"],
+    "safety_relevant": <true if the question is about doing a task where a warning or caution could apply, else false>}}
+  kind: "table" if it asks for specific values, sizes, torques, limits or codes from a chart;
+  "figure" if it asks what a figure, diagram or marking shows; "procedure" if it asks how to do a task;
+  "multipart" if it asks two or more things or combines facts; otherwise "fact".
+
+sufficiency_prompt: |
+  Question: {question}
+
+  Evidence found so far:
+  {evidence}
+
+  Does this evidence contain everything needed to answer every part of the question?
+  Reply with JSON only:
+  {{"sufficient": <true or false>, "missing": "<what is missing, or empty>", "next_query": "<a short search query for the missing part, or empty>"}}

@@ -1,0 +1,27 @@
+# Answering pipeline (Phase 5+). All configs share the prompt, the context budget and the
+# generator; they differ only in how the context is found (A: hybrid, B: hybrid + graph,
+# C: agent without graph tools, D: agent with graph tools).
+context:
+  max_items: 8                  # content items (not counting graph advisories) given to the generator
+  max_chars: 14000              # total characters of excerpt text
+  item_max_chars: 1800          # each excerpt is clipped to this
+  max_images: 2                 # crops of the top-ranked figures in the context are attached as images
+  include_figure_descriptions: true   # shown labelled as machine-written (DECISIONS D-016)
+
+graph_rag:                      # config B
+  n_seeds: 6                    # top hybrid hits used as graph_expand seeds
+  rerank_pool: true             # rerank seeds + expanded elements with the cross-encoder
+  max_advisories: 4             # advisories reached by the graph that are added to the context
+
+generation:
+  max_new_tokens: 400
+  abstain_token: INSUFFICIENT_EVIDENCE
+  system: |
+    You answer questions about aircraft maintenance using only the manual excerpts you are given.
+    Rules:
+    1. Use only facts stated in the excerpts. Do not add outside knowledge.
+    2. Cite the excerpts each sentence relies on as [E:<id>], copying the id exactly, e.g. [E:30B-p0365-para-001]. Cite every excerpt you use. When a figure excerpt shows what you state, cite the figure too.
+    3. Copy numbers, units, part numbers and figure numbers exactly as written in the excerpts.
+    4. If the excerpts do not contain the answer to the question, your whole reply must be exactly: INSUFFICIENT_EVIDENCE (no explanation, no advisories). Do not describe what the excerpts contain instead.
+    5. Be concise: at most 6 sentences before the advisories.
+    6. End every answer with a line "Advisories:". Under it, list each WARNING, CAUTION or NOTE from the excerpts or the safety advisories that concerns the task or equipment asked about, one per line, as "- <Warning|Caution|Note>: <what it says, briefly> [E:<id>]". When in doubt, include the advisory. If none applies, write "Advisories: none".

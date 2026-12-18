@@ -33,8 +33,11 @@ STOP
 *.faiss
 hf_cache/
 
-# Results: keep tables, charts and analyses; drop bulky per-question traces
-results/raw/
+# Results: keep tables, charts, analyses and the per-question eval/judge outputs they come from
+# (a few MB; lets eval.report / eval.charts / eval.failures be re-run without a GPU)
+results/raw/*
+!results/raw/eval_*.jsonl
+!results/raw/judge_*.jsonl
 results/**/*.tmp
 
 # OS / editor

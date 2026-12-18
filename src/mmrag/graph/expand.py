@@ -6,8 +6,8 @@ For each seed, in rank order:
      list items of a seed advisory that ends in ":";
   2. procedure context: the whole procedure of a seed step if it is short, otherwise a
      window of steps around it (NEXT_STEP order);
-  3. references: figures/tables the seed cites, and for a seed figure/table/row the
-     paragraphs that cite it;
+  3. references: figures/tables the seed cites, the whole table of a seed row, and for a
+     seed figure/table/row the paragraphs that cite it;
   4. entity bridges: elements in other sections that share a rare entity with the seed
      (MENTIONS/SPECIFIES, degree <= entity_max_degree), scored by summed 1/log(1+degree).
 
@@ -121,6 +121,8 @@ class GraphIndex:
 
     def reference_context(self, seed: str, cfg: dict[str, Any]) -> list[tuple[str, str]]:
         out = [(t, "cited by seed") for t in self.out[seed].get("REFERENCES", [])[: int(cfg["max_references"])]]
+        if self.type_of(seed) == "table_row":  # the whole table: neighbouring rows answer range questions
+            out += [(t, "table of seed row") for t in self.out[seed].get("PART_OF", []) if self.type_of(t) == "table"]
         targets = [seed]
         if self.type_of(seed) == "table_row":
             targets += [p for p in self.out[seed].get("PART_OF", []) if self.type_of(p) == "table"]

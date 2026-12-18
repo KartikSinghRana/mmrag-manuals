@@ -1,0 +1,20 @@
+# Verifier (Phase 7). On by default for the agent configs C and D, off for A and B
+# (the 2x2 compares graph x agent; the verifier is part of the agent).
+enabled_for: [C, D]
+max_repairs: 1                  # regenerations with feedback before abstaining
+max_figure_checks: 1            # cited figures checked with a yes/no VLM question
+repair_advisories: true         # append graph-attached advisories the answer lacks (needs the graph: D)
+
+figure_prompt: |
+  This is {caption}
+  Question: {question}
+  Proposed answer: {answer}
+  Does the figure show or agree with what the proposed answer says about it? Reply with one word: yes or no.
+
+repair_prompt_suffix: |
+
+  Your previous answer was:
+  {answer}
+
+  It failed a check: {feedback}
+  Write a corrected answer following all the rules. If the excerpts do not contain the answer, reply with exactly INSUFFICIENT_EVIDENCE.
