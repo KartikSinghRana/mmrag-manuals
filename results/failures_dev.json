@@ -1,0 +1,1047 @@
+[
+ {
+  "qid": "fig-009",
+  "type": "figure",
+  "question": "What grade of sandpaper is used to seat generator brushes, and which way does the sand side face?",
+  "gold_answer": "000 sandpaper, with the sand side next to the brush (Figure 9-53).",
+  "gold_evidence_ids": [
+   "31B-p0449-fig-001"
+  ],
+  "required_warning_ids": [],
+  "gold_figure_ids": [
+   "31B-p0449-fig-001"
+  ],
+  "configs": {
+   "A": {
+    "flags": [
+     "gold figure not cited"
+    ],
+    "answer": "000 (triple aught) grit sandpaper is used to seat generator brushes, with the sand side facing towards the carbon brush [E:32B-p0172-para-014] [E:31B-p0448-para-011].  \nAdvisories: none",
+    "cited": [
+     "32B-p0172-para-014",
+     "31B-p0448-para-011"
+    ],
+    "context_ids": [
+     "32B-p0173-fig-002",
+     "31B-p0449-fig-001",
+     "32B-p0172-para-014",
+     "31B-p0448-para-011",
+     "32B-p0172-para-015",
+     "31B-p0448-para-012",
+     "32B-p0173-para-001",
+     "31B-p0448-para-013"
+    ],
+    "gold_in_context": [
+     "31B-p0449-fig-001"
+    ],
+    "judge": "The system answer correctly identifies 000 grit sandpaper and states the sand side faces the brush, matching the reference answer and being fully supported by the evidence excerpts.",
+    "trace": [
+     "retrieve: 32B-p0173-fig-002, 31B-p0449-fig-001, 32B-p0172-para-014, 31B-p0448-para-011, 32B-p0172-para-015, 31B-p0448-para-012, 32B-p0173-para-001, 31B-p0448-para-013",
+     "generate: ctx=8 images=['32B-p0173-fig-002', '31B-p0449-fig-001']"
+    ]
+   },
+   "B": {
+    "flags": [
+     "gold figure not cited"
+    ],
+    "answer": "000 (triple aught) grit sandpaper is used to seat generator brushes, with the sand side facing towards the carbon brush [E:32B-p0172-para-014] [E:31B-p0448-para-011].  \nAdvisories: none",
+    "cited": [
+     "32B-p0172-para-014",
+     "31B-p0448-para-011"
+    ],
+    "context_ids": [
+     "32B-p0173-fig-002",
+     "31B-p0449-fig-001",
+     "32B-p0172-para-014",
+     "31B-p0448-para-011",
+     "32B-p0172-para-015",
+     "31B-p0448-para-012",
+     "32B-p0173-para-001",
+     "31B-p0448-para-013"
+    ],
+    "gold_in_context": [
+     "31B-p0449-fig-001"
+    ],
+    "judge": "The system answer correctly identifies 000 grit sandpaper and states the sand side faces the brush, matching the reference answer and being fully supported by the evidence excerpts.",
+    "trace": [
+     "retrieve: 32B-p0173-fig-002, 31B-p0449-fig-001, 32B-p0172-para-014, 31B-p0448-para-011, 32B-p0172-para-015, 31B-p0448-para-012, 32B-p0173-para-001, 31B-p0448-para-013",
+     "graph_expand: added=0 advisories_used=[]",
+     "generate: ctx=8 images=['32B-p0173-fig-002', '31B-p0449-fig-001']"
+    ]
+   },
+   "C": {
+    "flags": [
+     "gold figure not cited"
+    ],
+    "answer": "The grade of sandpaper used is 000 (triple aught) grit, or finer. The sand side faces the carbon brush. [E:31B-p0448-para-011] [E:32B-p0172-para-014]\n\nAdvisories: none",
+    "cited": [
+     "31B-p0448-para-011",
+     "32B-p0172-para-014"
+    ],
+    "context_ids": [
+     "32B-p0173-fig-002",
+     "31B-p0449-fig-001",
+     "31B-p0448-para-011",
+     "32B-p0172-para-015",
+     "32B-p0172-para-014",
+     "31B-p0244-warn-001",
+     "30B-p0341-warn-001",
+     "31B-p0247-warn-001"
+    ],
+    "gold_in_context": [
+     "31B-p0449-fig-001"
+    ],
+    "judge": "The system answer correctly identifies 000 grit sandpaper and states the sand side faces the brush, matching the reference answer and being fully supported by the evidence excerpts.",
+    "trace": [
+     "analyze: kind=fact safety=True sub=None",
+     "route: vector_search x4, warning_search x1",
+     "retrieve: 5 tool calls; queries=['What grade of sandpaper is used to seat generator brushes, and which way does th', 'What grade of sandpaper is specified for seating generator brushes in aircraft m', 'Which direction should the abrasive side of the sandpaper face when seating gene', 'What is the standard procedure for seating generator brushes using sandpaper in ']",
+     "sufficiency: True next=''",
+     "generate: ctx=8 images=['32B-p0173-fig-002', '31B-p0449-fig-001']",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   },
+   "D": {
+    "flags": [
+     "gold figure not cited"
+    ],
+    "answer": "The grade of sandpaper used is 000 (triple aught) grit, or finer. The sand side faces the carbon brush. [E:31B-p0448-para-011] [E:32B-p0172-para-014]\n\nAdvisories: none",
+    "cited": [
+     "31B-p0448-para-011",
+     "32B-p0172-para-014"
+    ],
+    "context_ids": [
+     "32B-p0173-fig-002",
+     "31B-p0449-fig-001",
+     "31B-p0448-para-011",
+     "32B-p0172-para-015",
+     "32B-p0172-para-014",
+     "31B-p0244-warn-001",
+     "30B-p0341-warn-001",
+     "31B-p0247-warn-001"
+    ],
+    "gold_in_context": [
+     "31B-p0449-fig-001"
+    ],
+    "judge": "The system answer correctly identifies 000 grit sandpaper and states the sand side faces the brush, matching the reference answer and being fully supported by the evidence excerpts.",
+    "trace": [
+     "analyze: kind=fact safety=True sub=None",
+     "route: vector_search x4, warning_search x1",
+     "retrieve: 5 tool calls; queries=['What grade of sandpaper is used to seat generator brushes, and which way does th', 'What grade of sandpaper is specified for seating generator brushes in aircraft m', 'Which direction should the abrasive side of the sandpaper face when seating gene', 'What is the standard procedure for seating generator brushes using sandpaper in ']; graph_added=['32B-p0172-para-014']; advisories_reached=[]",
+     "sufficiency: True next=''",
+     "generate: ctx=8 images=['32B-p0173-fig-002', '31B-p0449-fig-001']",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   }
+  }
+ },
+ {
+  "qid": "mh-010",
+  "type": "multihop",
+  "question": "A transport aircraft has 180 passenger seats. How many hand-held fire extinguishers does it need, and in which toxicity group is Halon 1301?",
+  "gold_answer": "3 hand-held extinguishers (61 through 200 passengers). Halon 1301 is in toxicity Group 6, the least toxic.",
+  "gold_evidence_ids": [
+   "31B-p0981-tab-001-row-03",
+   "31B-p0981-tab-001",
+   "30B-p0028-tab-002-row-01",
+   "30B-p0028-tab-002"
+  ],
+  "required_warning_ids": [],
+  "gold_figure_ids": [],
+  "configs": {
+   "A": {
+    "flags": [
+     "some evidence groups missing from top 10",
+     "judge correctness 1/2"
+    ],
+    "answer": "The aircraft has 180 passenger seats, which falls below the 201–300 range specified in [E:31B-p0981-tab-001-row-04], so it requires fewer than 4 extinguishers. The table does not specify the exact number for this range, so the minimum requirement cannot be determined from the given excerpts. Halon 1301 is in toxicity group 6, as stated in [E:30B-p0028-tab-002-row-01] and [E:30B-p0028-tab-002].\n\nAdvisories: none",
+    "cited": [
+     "31B-p0981-tab-001-row-04",
+     "30B-p0028-tab-002-row-01",
+     "30B-p0028-tab-002"
+    ],
+    "context_ids": [
+     "31B-p0983-para-008",
+     "32B-p0356-para-004",
+     "30B-p0027-para-005",
+     "30B-p0028-tab-002-row-01",
+     "31B-p0981-para-005",
+     "30B-p0028-tab-002",
+     "31B-p0981-tab-001-row-04",
+     "31B-p0981-tab-001-row-08"
+    ],
+    "gold_in_context": [
+     "30B-p0028-tab-002-row-01",
+     "30B-p0028-tab-002"
+    ],
+    "judge": "The system correctly identifies Halon 1301 as in toxicity group 6 and correctly notes that the extinguisher requirement for 180 seats is not specified in the table, though it incorrectly implies the number cannot be determined, when the reference answer states 3 extinguishers are required for 61–200 passengers.",
+    "trace": [
+     "retrieve: 31B-p0983-para-008, 32B-p0356-para-004, 30B-p0027-para-005, 30B-p0028-tab-002-row-01, 31B-p0981-para-005, 30B-p0028-tab-002, 31B-p0981-tab-001-row-04, 31B-p0981-tab-001-row-08",
+     "generate: ctx=8 images=[]"
+    ]
+   },
+   "B": {
+    "flags": [
+     "some evidence groups missing from top 10",
+     "judge correctness 1/2"
+    ],
+    "answer": "The transport aircraft with 180 passenger seats requires 4 hand-held fire extinguishers, as passenger capacity between 201 and 300 requires 4 extinguishers, but since 180 is below 201, the requirement is not explicitly stated. However, the table only lists requirements for capacities 201–300 and 601–700, so no direct requirement is given for 180 seats. Halon 1301 is in toxicity group 6, the least toxic group, as defined in the toxicity table [E:30B-p0028-tab-002-row-01] and confirmed in [E:30B-p0028-tab-002].\n\nAdvisories: none",
+    "cited": [
+     "30B-p0028-tab-002-row-01",
+     "30B-p0028-tab-002"
+    ],
+    "context_ids": [
+     "31B-p0983-para-008",
+     "32B-p0356-para-004",
+     "30B-p0027-para-005",
+     "30B-p0028-tab-002-row-01",
+     "31B-p0981-para-005",
+     "30B-p0028-tab-002",
+     "31B-p0981-tab-001-row-04",
+     "31B-p0981-tab-001-row-08",
+     "31B-p0981-warn-001",
+     "30B-p0027-warn-001"
+    ],
+    "gold_in_context": [
+     "30B-p0028-tab-002-row-01",
+     "30B-p0028-tab-002"
+    ],
+    "judge": "The system correctly identifies Halon 1301 as in toxicity group 6, but incorrectly states that 180-seat aircraft require 4 extinguishers, when the table only specifies requirements for 201–300 and 601–700 seats, implying no explicit requirement for 180 seats.",
+    "trace": [
+     "retrieve: 31B-p0983-para-008, 32B-p0356-para-004, 30B-p0027-para-005, 30B-p0028-tab-002-row-01, 31B-p0981-para-005, 30B-p0028-tab-002, 31B-p0981-tab-001-row-04, 31B-p0981-tab-001-row-08",
+     "graph_expand: added=3 advisories_used=['31B-p0981-warn-001', '30B-p0027-warn-001']",
+     "generate: ctx=10 images=[]"
+    ]
+   },
+   "C": {
+    "flags": [
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "A transport aircraft with 180 passenger seats requires 3 hand-held fire extinguishers, as per Figure 17-10, which specifies 3 extinguishers for passenger capacities between 101 and 200. Halon 1301 is in toxicity group 6 (least toxic) [E:30B-p0028-tab-002-row-01].  \nAdvisories:  \n- Note: While Halons are still in service and are appropriate agents for these classes of fires, the production of these ozone depleting agents has been restricted. Although not required, consider replacing Halon extinguishers with Halon replacement extinguishers when discharged. Halon replacement agents found to be compliant to date include the halocarbons HCFC Blend B, HFC-227ea, and HFC-236fa. [E:31B-p0981-warn-001]",
+    "cited": [
+     "30B-p0028-tab-002-row-01",
+     "31B-p0981-warn-001"
+    ],
+    "context_ids": [
+     "31B-p0983-para-008",
+     "30B-p0028-tab-002-row-01",
+     "31B-p0981-para-003",
+     "31B-p0981-tab-001-row-06",
+     "30B-p0028-tab-002",
+     "30B-p0027-para-003",
+     "32B-p0356-para-004",
+     "31B-p0981-warn-001"
+    ],
+    "gold_in_context": [
+     "30B-p0028-tab-002-row-01",
+     "30B-p0028-tab-002"
+    ],
+    "judge": "The system answer correctly states that 180-seat aircraft require 3 hand-held extinguishers and that Halon 1301 is in toxicity group 6, matching the reference answer and supported by evidence excerpts.",
+    "trace": [
+     "analyze: kind=multipart safety=True sub=None",
+     "route: vector_search x4, table_lookup x4, warning_search x1",
+     "retrieve: 9 tool calls; queries=['A transport aircraft has 180 passenger seats. How many hand-held fire extinguish', 'What is the minimum number of hand-held fire extinguishers required for a transp', 'What toxicity group is assigned to Halon 1301 in aircraft fire suppression syste', 'Where can I find the relevant fire extinguisher requirements and Halon toxicity ']",
+     "sufficiency: True next=''",
+     "generate: ctx=8 images=[]",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   },
+   "D": {
+    "flags": [
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "A transport aircraft with 180 passenger seats requires 3 hand-held fire extinguishers, as passenger capacity between 101 and 400 falls under the requirement of 3 extinguishers per Figure 17-10 [E:31B-p0981-tab-001-row-06]. Halon 1301 is in Toxicity Group 6, which is the least toxic group [E:30B-p0028-tab-002-row-01].\n\nAdvisories:\n- Note: While Halons are still in service and are appropriate agents for these classes of fires, the production of these ozone depleting agents has been restricted. Although not required, consider replacing Halon extinguishers with Halon replacement extinguishers when discharged. Halon replacement agents found to be compliant to date include the halocarbons HCFC Blend B, HFC-227ea, and HFC-236fa. [E:31B-p0981-warn-001]\n- Note: The EPA has restricted Halon to its 1986 production level due to its effect on the ozone layer. [E:30B-p0027-warn-001]",
+    "cited": [
+     "31B-p0981-tab-001-row-06",
+     "30B-p0028-tab-002-row-01",
+     "31B-p0981-warn-001",
+     "30B-p0027-warn-001"
+    ],
+    "context_ids": [
+     "31B-p0983-para-008",
+     "30B-p0028-tab-002-row-01",
+     "31B-p0981-para-003",
+     "31B-p0981-tab-001-row-06",
+     "30B-p0028-tab-002",
+     "30B-p0027-para-003",
+     "30B-p0028-tab-001-row-01",
+     "31B-p0981-warn-001",
+     "30B-p0027-warn-001"
+    ],
+    "gold_in_context": [
+     "30B-p0028-tab-002-row-01",
+     "30B-p0028-tab-002"
+    ],
+    "judge": "The system answer correctly states that 180-seat aircraft require 3 hand-held extinguishers and that Halon 1301 is in Toxicity Group 6, both matching the reference answer and supported by the evidence excerpts.",
+    "trace": [
+     "analyze: kind=multipart safety=True sub=None",
+     "route: vector_search x4, table_lookup x4, warning_search x1",
+     "retrieve: 9 tool calls; queries=['A transport aircraft has 180 passenger seats. How many hand-held fire extinguish', 'What is the minimum number of hand-held fire extinguishers required for a transp', 'What toxicity group is assigned to Halon 1301 in aircraft fire suppression syste', 'Where can I find the relevant fire extinguisher requirements and Halon toxicity ']; graph_added=['30B-p0027-para-002', '31B-p0981-tab-001', '32B-p0356-para-004', '30B-p0027-para-005', '31B-p0981-para-005', '30B-p0028-tab-001-row-01', '30B-p0028-tab-001-row-02']; advisories_reached=['30B-p0027-warn-001']",
+     "sufficiency: True next=''",
+     "generate: ctx=9 images=[]",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   }
+  }
+ },
+ {
+  "qid": "mh-015",
+  "type": "multihop",
+  "question": "What is the shank diameter of an MS20470AD4 rivet, and what final drill size should be used for it?",
+  "gold_answer": "The 4 is the diameter in thirty-seconds of an inch, so 4/32 = 1/8 inch. A 1/8-inch rivet uses a #30 (0.1285) final drill, after a 1/8-inch pilot.",
+  "gold_evidence_ids": [
+   "31B-p0193-para-005",
+   "31B-p0201-tab-001-row-02",
+   "31B-p0201-tab-001",
+   "31B-p0193-fig-002"
+  ],
+  "required_warning_ids": [],
+  "gold_figure_ids": [
+   "31B-p0193-fig-002"
+  ],
+  "configs": {
+   "A": {
+    "flags": [
+     "gold figure not cited",
+     "numeric value missing",
+     "some evidence groups missing from top 10",
+     "judge correctness 0/2",
+     "judge faithfulness 0/2"
+    ],
+    "answer": "The shank diameter of an MS20470AD4 rivet is 3/32 inch, as indicated by the rivet type designation in the rivet identification table [E:30B-p0299-fig-001]. The final drill size for a 3/32-inch rivet is #40, which has a diameter of 0.098 inch, as shown in the drill sizes for standard rivets table [E:31B-p0201-tab-001].\n\nAdvisories: none",
+    "cited": [
+     "30B-p0299-fig-001",
+     "31B-p0201-tab-001"
+    ],
+    "context_ids": [
+     "31B-p0261-fig-001",
+     "30B-p0299-fig-001",
+     "31B-p0201-para-007",
+     "31B-p0207-step-003",
+     "30B-p0308-fig-001",
+     "31B-p0201-tab-001",
+     "31B-p0193-para-008",
+     "31B-p0250-tab-001"
+    ],
+    "gold_in_context": [
+     "31B-p0201-tab-001"
+    ],
+    "judge": "The system answer incorrectly states the shank diameter as 3/32 inch and the final drill size as #40, which contradicts the reference answer and the evidence, which clearly indicate the diameter is 1/8 inch and the final drill is #30.",
+    "trace": [
+     "retrieve: 31B-p0261-fig-001, 30B-p0299-fig-001, 31B-p0201-para-007, 31B-p0207-step-003, 30B-p0308-fig-001, 31B-p0201-tab-001, 31B-p0193-para-008, 31B-p0250-tab-001",
+     "generate: ctx=8 images=['31B-p0261-fig-001', '30B-p0299-fig-001']"
+    ]
+   },
+   "B": {
+    "flags": [
+     "gold figure not cited",
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "The shank diameter of an MS20470AD4 rivet is 1/8 inch, as indicated by the \"4\" in its Military Standard Number (MS 20470 B 4 K 2) which corresponds to 1/8 inch [E:30B-p0308-fig-001]. The final drill size for a 1/8-inch rivet is #30, which has a diameter of 0.1285 inch [E:31B-p0201-tab-001].\n\nAdvisories: none",
+    "cited": [
+     "30B-p0308-fig-001",
+     "31B-p0201-tab-001"
+    ],
+    "context_ids": [
+     "31B-p0261-fig-001",
+     "30B-p0299-fig-001",
+     "31B-p0201-para-007",
+     "31B-p0207-step-003",
+     "30B-p0308-fig-001",
+     "31B-p0201-tab-001",
+     "31B-p0193-para-008",
+     "31B-p0250-tab-001",
+     "31B-p0181-warn-001",
+     "31B-p0182-warn-001",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-003"
+    ],
+    "gold_in_context": [
+     "31B-p0201-tab-001"
+    ],
+    "judge": "The system answer correctly identifies the shank diameter as 1/8 inch and the final drill size as #30 (0.1285 inch), both supported by the evidence excerpts, and matches the reference answer exactly.",
+    "trace": [
+     "retrieve: 31B-p0261-fig-001, 30B-p0299-fig-001, 31B-p0201-para-007, 31B-p0207-step-003, 30B-p0308-fig-001, 31B-p0201-tab-001, 31B-p0193-para-008, 31B-p0250-tab-001",
+     "graph_expand: added=11 advisories_used=['31B-p0181-warn-001', '31B-p0182-warn-001', '31B-p0206-warn-002', '31B-p0206-warn-003']",
+     "generate: ctx=12 images=['31B-p0261-fig-001', '30B-p0299-fig-001']"
+    ]
+   },
+   "C": {
+    "flags": [
+     "gold figure not cited",
+     "numeric value missing",
+     "some evidence groups missing from top 10",
+     "judge correctness 0/2",
+     "judge faithfulness 0/2"
+    ],
+    "answer": "The shank diameter of an MS20470AD4 rivet is not specified in the excerpts. The final drill size for it is not specified in the excerpts. [E:31B-p0201-tab-001]\n\nAdvisories: none",
+    "cited": [
+     "31B-p0201-tab-001"
+    ],
+    "context_ids": [
+     "31B-p0261-fig-001",
+     "31B-p0201-tab-001",
+     "30B-p0299-fig-001",
+     "31B-p0250-tab-001",
+     "31B-p0250-tab-001-row-09",
+     "31B-p0194-fig-001",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-003"
+    ],
+    "gold_in_context": [
+     "31B-p0201-tab-001"
+    ],
+    "judge": "The system answer incorrectly claims the shank diameter and final drill size are not specified, but the evidence excerpts clearly state that MS20470AD4 rivets are equivalent to 1/8-inch rivets, which require a #30 final drill.",
+    "trace": [
+     "analyze: kind=multipart safety=True sub=None",
+     "route: vector_search x4, table_lookup x4, warning_search x1",
+     "retrieve: 9 tool calls; queries=['What is the shank diameter of an MS20470AD4 rivet, and what final drill size sho', 'MS20470AD4 rivet shank diameter specification in aircraft maintenance handbooks', 'Recommended final drill size for MS20470AD4 rivet per aircraft maintenance manua', 'Rivet installation procedures for MS20470AD4 including drill size requirements']",
+     "sufficiency: False next='What is the shank diameter and final drill size for MS20470AD4 rivet?'",
+     "retrieve: 2 tool calls; queries=['What is the shank diameter and final drill size for MS20470AD4 rivet?']",
+     "sufficiency: False next='What is the shank diameter of MS20470AD4 rivet and what drill size is required for installation?'",
+     "retrieve: 2 tool calls; queries=['What is the shank diameter of MS20470AD4 rivet and what drill size is required f']",
+     "sufficiency: False next='What is the shank diameter of MS20470AD4 rivet and what drill size is required for installation?'",
+     "generate: ctx=8 images=['31B-p0261-fig-001', '30B-p0299-fig-001']",
+     "verify: first_pass=False repairs=1 forced_abstain=False appended=[] feedback='These values are not in the cited excerpts: 0.0937 inches, 0.098 inches. Use only values written in the excerpts, and cite the excerpt that contains each value.'"
+    ]
+   },
+   "D": {
+    "flags": [
+     "abstained on an answerable question",
+     "gold figure not cited",
+     "numeric value missing",
+     "some evidence groups missing from top 10",
+     "judge correctness 0/2"
+    ],
+    "answer": "INSUFFICIENT_EVIDENCE",
+    "cited": [],
+    "context_ids": [
+     "31B-p0261-fig-001",
+     "31B-p0201-tab-001",
+     "30B-p0299-fig-001",
+     "31B-p0250-tab-001",
+     "31B-p0250-tab-001-row-09",
+     "31B-p0194-fig-001",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-003",
+     "31B-p0206-warn-001"
+    ],
+    "gold_in_context": [
+     "31B-p0201-tab-001"
+    ],
+    "judge": "abstained (rule)",
+    "trace": [
+     "analyze: kind=multipart safety=True sub=None",
+     "route: vector_search x4, table_lookup x4, warning_search x1",
+     "retrieve: 9 tool calls; queries=['What is the shank diameter of an MS20470AD4 rivet, and what final drill size sho', 'MS20470AD4 rivet shank diameter specification in aircraft maintenance handbooks', 'Recommended final drill size for MS20470AD4 rivet per aircraft maintenance manua', 'Rivet installation procedures for MS20470AD4 including drill size requirements']; graph_added=['31B-p0259-para-007', '31B-p0201-para-007', '31B-p0248-para-013', '30B-p0308-fig-001', '30B-p0296-para-004', '31B-p0264-fig-002', '31B-p0271-fig-001', '30B-p0302-para-003', '31B-p0193-fig-002']; advisories_reached=['31B-p0206-warn-001', '31B-p0206-warn-003']",
+     "sufficiency: False next='What is the shank diameter of MS20470AD4 rivet and its final drill size?'",
+     "retrieve: 2 tool calls; queries=['What is the shank diameter of MS20470AD4 rivet and its final drill size?']; graph_added=['31B-p0259-para-007', '31B-p0201-para-007', '31B-p0248-para-013', '30B-p0308-fig-001', '30B-p0296-para-004', '31B-p0264-fig-002', '31B-p0271-fig-001', '30B-p0302-para-003', '31B-p0193-fig-002']; advisories_reached=['31B-p0206-warn-001', '31B-p0206-warn-003']",
+     "sufficiency: False next='What is the shank diameter and final drill size for MS20470AD4 rivet?'",
+     "retrieve: 2 tool calls; queries=['What is the shank diameter and final drill size for MS20470AD4 rivet?']; graph_added=['31B-p0259-para-007', '31B-p0201-para-007', '31B-p0248-para-013', '30B-p0308-fig-001', '30B-p0296-para-004', '31B-p0264-fig-002', '31B-p0271-fig-001', '30B-p0302-para-003', '31B-p0193-fig-002']; advisories_reached=['31B-p0206-warn-001', '31B-p0206-warn-003']",
+     "sufficiency: False next='What is the shank diameter and final drill size for MS20470AD4 rivet?'",
+     "generate: ctx=9 images=['31B-p0261-fig-001', '30B-p0299-fig-001']",
+     "verify: first_pass=False repairs=1 forced_abstain=False appended=[] feedback='These values are not in the cited excerpts: 0.0937 inches, 0.098 inches. Use only values written in the excerpts, and cite the excerpt that contains each value.'"
+    ]
+   }
+  }
+ },
+ {
+  "qid": "warn-005",
+  "type": "warning",
+  "question": "How do I remove a solid shank rivet?",
+  "gold_answer": "File a flat on the rivet head and center punch it. Drill out the head with a bit one size smaller than the shank, holding the drill at 90°, only to the depth of the head. If the head does not come loose, insert a drift punch and twist slightly until it breaks off, then drive out the shank with a drift punch slightly smaller than the shank. Notes - on thin metal, back up the upset head when center punching. With a power drill, rotate the chuck a few turns by hand before switching on. When the head breaks away and climbs the drill, withdraw the drill.",
+  "gold_evidence_ids": [
+   "31B-p0206-step-002",
+   "31B-p0206-step-001",
+   "31B-p0207-step-002",
+   "31B-p0206-warn-001",
+   "31B-p0206-warn-002",
+   "31B-p0206-warn-003"
+  ],
+  "required_warning_ids": [
+   "31B-p0206-warn-001",
+   "31B-p0206-warn-002",
+   "31B-p0206-warn-003"
+  ],
+  "gold_figure_ids": [],
+  "configs": {
+   "A": {
+    "flags": [
+     "some evidence groups missing from top 10",
+     "advisory recall 0.33"
+    ],
+    "answer": "Remove a solid shank rivet by first filing a flat area on the manufactured head of non-flush rivets [E:31B-p0208-fig-001]. Then, place a block of wood or bucking bar under the rivet for support when center punching the head [E:31B-p0208-fig-001]. Use a drill that is 1/32 (0.0312) inch smaller than the rivet shank to drill through the head, ensuring not to damage the skin or cut the sides of the rivet hole [E:31B-p0208-fig-001]. Insert a drift punch into the drilled hole and tilt it to break off the rivet head [E:31B-p0208-fig-001]. Finally, using a drift punch and hammer, drive out the rivet shank while supporting the opposite side of the structure to prevent structural damage [E:31B-p0208-fig-001]. Alternatively, for thin metal or unsupported structures, support the sheet with a bucking bar while driving out the shank [E:31B-p0207-para-001]. If the shank is unusually tight, drill about two-thirds through the material thickness and then drive the rest out with a drift punch [E:31B-p0207-para-001]. Use a drill bit one size smaller than the rivet shank to drill out the rivet head [E:31B-p0206-step-002]. Drill the rivet to the depth of its head while holding the drill at a 90° angle, avoiding drilling too deeply to prevent tearing the surrounding metal [E:31B-p0206-step-003]. For",
+    "cited": [
+     "31B-p0208-fig-001",
+     "31B-p0207-para-001",
+     "31B-p0206-step-002",
+     "31B-p0206-step-003"
+    ],
+    "context_ids": [
+     "31B-p0208-fig-001",
+     "31B-p0192-para-017",
+     "31B-p0206-para-003",
+     "31B-p0207-para-001",
+     "31B-p0207-step-006",
+     "31B-p0206-step-003",
+     "31B-p0207-step-002",
+     "31B-p0206-step-002"
+    ],
+    "gold_in_context": [
+     "31B-p0207-step-002",
+     "31B-p0206-step-002"
+    ],
+    "judge": "The system answer accurately describes the rivet removal process as per the reference answer and fully supports all claims with evidence excerpts.",
+    "trace": [
+     "retrieve: 31B-p0208-fig-001, 31B-p0192-para-017, 31B-p0206-para-003, 31B-p0207-para-001, 31B-p0207-step-006, 31B-p0206-step-003, 31B-p0207-step-002, 31B-p0206-step-002",
+     "generate: ctx=8 images=['31B-p0208-fig-001']"
+    ]
+   },
+   "B": {
+    "flags": [
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "Remove a solid shank rivet by first filing a flat area on the manufactured head of non-flush rivets [E:31B-p0208-fig-001]. Then, place a block of wood or bucking bar under the rivet when center punching the head [E:31B-p0208-fig-001]. Use a drill that is 1/32 (0.0312) inch smaller than the rivet shank to drill through the head, ensuring not to damage the skin or cut the sides of the rivet hole [E:31B-p0208-fig-001]. Insert a drift punch into the drilled hole and tilt it to break off the rivet head [E:31B-p0208-fig-001]. Finally, using a drift punch and hammer, drive out the rivet shank while supporting the opposite side of the structure to prevent structural damage [E:31B-p0208-fig-001]. You may also use hand tools, a power drill, or a combination of both [E:31B-p0206-para-003].\n\nAdvisories:\n- Note: When using a power drill, set the drill on the rivet and rotate the chuck several revolutions by hand before turning on the power. This procedure helps the drill cut a good starting spot and eliminates the chance of the drill slipping off and tracking across the metal. [E:31B-p0206-warn-002]\n- Note: On thin metal, back up the rivet on the upset head when center punching to avoid depressing the metal. [E:31B-p0206-warn-001]\n- Note: The rivet head often breaks away and climbs the drill, which is a signal to",
+    "cited": [
+     "31B-p0208-fig-001",
+     "31B-p0206-para-003",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001"
+    ],
+    "context_ids": [
+     "31B-p0208-fig-001",
+     "31B-p0192-para-017",
+     "31B-p0206-para-003",
+     "31B-p0207-para-001",
+     "31B-p0207-step-006",
+     "31B-p0206-step-003",
+     "31B-p0207-step-002",
+     "31B-p0206-step-002",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001",
+     "31B-p0206-warn-003",
+     "31B-p0209-warn-001"
+    ],
+    "gold_in_context": [
+     "31B-p0207-step-002",
+     "31B-p0206-step-002",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001",
+     "31B-p0206-warn-003"
+    ],
+    "judge": "The system answer accurately describes the rivet removal process as per the reference answer and fully supports all claims with evidence excerpts.",
+    "trace": [
+     "retrieve: 31B-p0208-fig-001, 31B-p0192-para-017, 31B-p0206-para-003, 31B-p0207-para-001, 31B-p0207-step-006, 31B-p0206-step-003, 31B-p0207-step-002, 31B-p0206-step-002",
+     "graph_expand: added=11 advisories_used=['31B-p0206-warn-002', '31B-p0206-warn-001', '31B-p0206-warn-003', '31B-p0209-warn-001']",
+     "generate: ctx=12 images=['31B-p0208-fig-001']"
+    ]
+   },
+   "C": {
+    "flags": [
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "Remove a solid shank rivet by drilling off the head and punching out the shank as illustrated. File a flat area on the manufactured head of non-flush rivets. Place a block of wood or a bucking bar under both flush and nonflush rivets when center punching the manufactured head. Use a drill that is 1/32 (0.0312) inch smaller than the rivet shank to drill through the head of the rivet, ensuring the drilling operation does not damage the skin or cut the sides of the rivet hole. Insert a drift punch into the hole drilled in the rivet and tilt the punch to break off the rivet head. Using a drift punch and hammer, drive out the rivet shank. Support the opposite side of the structure to prevent structural damage. [E:31B-p0208-fig-001]\n\nAdvisories:\n- Note: When using a power drill, set the drill on the rivet and rotate the chuck several revolutions by hand before turning on the power. This procedure helps the drill cut a good starting spot and eliminates the chance of the drill slipping off and tracking across the metal. [E:31B-p0206-warn-002]\n- Note: On thin metal, back up the rivet on the upset head when center punching to avoid depressing the metal. [E:31B-p0206-warn-001]\n- Note: The rivet head often breaks away and climbs the drill, which is a signal to withdraw the drill. [E:31B-p0206-warn-003]",
+    "cited": [
+     "31B-p0208-fig-001",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001",
+     "31B-p0206-warn-003"
+    ],
+    "context_ids": [
+     "31B-p0208-fig-001",
+     "31B-p0206-para-003",
+     "31B-p0192-para-017",
+     "31B-p0207-para-008",
+     "30B-p0298-para-002",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001",
+     "31B-p0206-warn-003"
+    ],
+    "gold_in_context": [
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001",
+     "31B-p0206-warn-003"
+    ],
+    "judge": "The system answer accurately reproduces all key steps and safety notes from the reference answer and is fully supported by the evidence excerpts.",
+    "trace": [
+     "analyze: kind=procedure safety=True sub=None",
+     "route: vector_search x4, warning_search x1",
+     "retrieve: 5 tool calls; queries=['How do I remove a solid shank rivet?', 'How to remove a solid shank rivet using a rivet removal tool', 'What tools are needed to remove a solid shank rivet', 'Safety precautions when removing a solid shank rivet']",
+     "sufficiency: True next=''",
+     "generate: ctx=8 images=['31B-p0208-fig-001']",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   },
+   "D": {
+    "flags": [
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "Remove a solid shank rivet by first filing a flat area on the manufactured head of non-flush rivets, then center punching the flat area with a block of wood or bucking bar under the rivet. Drill through the head using a drill that is 1/32 (0.0312) inch smaller than the rivet shank to avoid damaging the skin or cutting the sides of the rivet hole. Insert a drift punch into the drilled hole and tilt it to break off the rivet head. Finally, use a drift punch and hammer to drive out the rivet shank, supporting the opposite side of the structure to prevent structural damage [E:31B-p0208-fig-001]. Use hand tools, a power drill, or a combination of both [E:31B-p0206-para-003].\n\nAdvisories:\n- Note: When using a power drill, set the drill on the rivet and rotate the chuck several revolutions by hand before turning on the power. This procedure helps the drill cut a good starting spot and eliminates the chance of the drill slipping off and tracking across the metal. [E:31B-p0206-warn-002]\n- Note: On thin metal, back up the rivet on the upset head when center punching to avoid depressing the metal. [E:31B-p0206-warn-001]\n- Note: The rivet head often breaks away and climbs the drill, which is a signal to withdraw the drill. [E:31B-p0206-warn-003]",
+    "cited": [
+     "31B-p0208-fig-001",
+     "31B-p0206-para-003",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001",
+     "31B-p0206-warn-003"
+    ],
+    "context_ids": [
+     "31B-p0208-fig-001",
+     "31B-p0206-para-003",
+     "31B-p0193-fig-001",
+     "31B-p0192-para-017",
+     "31B-p0207-para-008",
+     "30B-p0298-para-002",
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001",
+     "31B-p0206-warn-003",
+     "31B-p0209-warn-001"
+    ],
+    "gold_in_context": [
+     "31B-p0206-warn-002",
+     "31B-p0206-warn-001",
+     "31B-p0206-warn-003"
+    ],
+    "judge": "The system answer accurately describes the rivet removal process as detailed in the reference answer and fully supports all claims with evidence excerpts.",
+    "trace": [
+     "analyze: kind=procedure safety=True sub=None",
+     "route: vector_search x4, warning_search x1",
+     "retrieve: 5 tool calls; queries=['How do I remove a solid shank rivet?', 'How to remove a solid shank rivet using a rivet removal tool', 'What tools are needed to remove a solid shank rivet', 'Safety precautions when removing a solid shank rivet']; graph_added=['31B-p0207-para-001', '31B-p0167-fig-005', '31B-p0167-para-001', '32B-p0222-fig-001', '30B-p0319-para-007', '31B-p0192-para-015', '31B-p0193-fig-001']; advisories_reached=['31B-p0209-warn-001', '31B-p0206-warn-003']",
+     "sufficiency: True next=''",
+     "generate: ctx=10 images=['31B-p0208-fig-001', '31B-p0193-fig-001']",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   }
+  }
+ },
+ {
+  "qid": "warn-007",
+  "type": "warning",
+  "question": "Can blind rivets be used to repair a seaplane float?",
+  "gold_answer": "Repair sheet-metal floats with approved practices, waterproof the seams with fabric and sealing compound, and leak-test the float by filling it with water for at least 24 hours. Notes - blind rivets must not be used on floats or amphibian hulls below the water line, and any use of blind rivets in airframe metal repairs must be specifically authorized by the airframe manufacturer or approved by an FAA representative.",
+  "gold_evidence_ids": [
+   "31B-p0259-para-006",
+   "31B-p0259-warn-001",
+   "31B-p0209-warn-001"
+  ],
+  "required_warning_ids": [
+   "31B-p0259-warn-001",
+   "31B-p0209-warn-001"
+  ],
+  "gold_figure_ids": [],
+  "configs": {
+   "A": {
+    "flags": [
+     "some evidence groups missing from top 10",
+     "advisory recall 0.50",
+     "judge correctness 1/2"
+    ],
+    "answer": "Blind rivets should not be used on floats or amphibian hulls below the water line [E:31B-p0259-warn-001].  \nAdvisories:  \n- WARNING: Blind rivets should not be used on floats or amphibian hulls below the water line [E:31B-p0259-warn-001]",
+    "cited": [
+     "31B-p0259-warn-001"
+    ],
+    "context_ids": [
+     "31B-p0254-para-011",
+     "31B-p0207-para-009",
+     "31B-p0210-para-007",
+     "30B-p0300-para-029",
+     "30B-p0314-para-001",
+     "31B-p0210-para-009",
+     "31B-p0259-warn-001",
+     "31B-p0209-warn-001"
+    ],
+    "gold_in_context": [
+     "31B-p0259-warn-001",
+     "31B-p0209-warn-001"
+    ],
+    "judge": "The system answer correctly states the prohibition against using blind rivets below the waterline on floats, which matches the reference answer, but omits other key repair procedures like waterproofing and leak-testing, which are essential for a complete answer.",
+    "trace": [
+     "retrieve: 31B-p0259-warn-001, 31B-p0254-para-011, 31B-p0207-para-009, 31B-p0209-warn-001, 31B-p0210-para-007, 30B-p0300-para-029, 30B-p0314-para-001, 31B-p0210-para-009",
+     "generate: ctx=8 images=[]"
+    ]
+   },
+   "B": {
+    "flags": [
+     "some evidence groups missing from top 10",
+     "advisory recall 0.50",
+     "judge correctness 1/2"
+    ],
+    "answer": "Blind rivets should not be used on floats or amphibian hulls below the water line [E:31B-p0259-warn-001].  \nAdvisories:  \n- WARNING: Blind rivets should not be used on floats or amphibian hulls below the water line [E:31B-p0259-warn-001]",
+    "cited": [
+     "31B-p0259-warn-001"
+    ],
+    "context_ids": [
+     "31B-p0254-para-011",
+     "31B-p0207-para-009",
+     "31B-p0210-para-007",
+     "30B-p0300-para-029",
+     "30B-p0314-para-001",
+     "31B-p0210-para-009",
+     "31B-p0259-warn-001",
+     "31B-p0209-warn-001"
+    ],
+    "gold_in_context": [
+     "31B-p0259-warn-001",
+     "31B-p0209-warn-001"
+    ],
+    "judge": "The system answer correctly states the prohibition against using blind rivets below the waterline on floats, which matches the reference answer, but omits other key repair procedures like waterproofing and leak-testing, which are essential for a complete answer.",
+    "trace": [
+     "retrieve: 31B-p0259-warn-001, 31B-p0254-para-011, 31B-p0207-para-009, 31B-p0209-warn-001, 31B-p0210-para-007, 30B-p0300-para-029, 30B-p0314-para-001, 31B-p0210-para-009",
+     "graph_expand: added=5 advisories_used=[]",
+     "generate: ctx=8 images=[]"
+    ]
+   },
+   "D": {
+    "flags": [
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "Blind rivets cannot be used to repair a seaplane float because the use of blind rivets on floats or amphibian hulls below the water line is specifically prohibited [E:31B-p0259-warn-001]. Additionally, for metal repairs to the airframe, the use of blind rivets must be specifically authorized by the airframe manufacturer or approved by a representative of the FAA [E:31B-p0209-warn-001]. These advisories indicate that blind rivets are not approved for use in such applications without specific authorization.\n\nAdvisories:\n- Warning: Blind rivets should not be used on floats or amphibian hulls below the water line. [E:31B-p0259-warn-001]\n- Warning: For metal repairs to the airframe, the use of blind rivets must be specifically authorized by the airframe manufacturer or approved by a representative of the FAA. [E:31B-p0209-warn-001]",
+    "cited": [
+     "31B-p0259-warn-001",
+     "31B-p0209-warn-001"
+    ],
+    "context_ids": [
+     "31B-p0271-fig-001",
+     "31B-p0254-para-011",
+     "31B-p0207-para-009",
+     "31B-p0264-fig-002",
+     "31B-p0210-para-007",
+     "31B-p0259-warn-001",
+     "31B-p0209-warn-001",
+     "31B-p0209-warn-002",
+     "30B-p0305-warn-001"
+    ],
+    "gold_in_context": [
+     "31B-p0259-warn-001",
+     "31B-p0209-warn-001"
+    ],
+    "judge": "The system answer correctly states that blind rivets cannot be used on seaplane floats below the waterline and requires manufacturer or FAA authorization for airframe use, matching the reference answer and evidence excerpts exactly.",
+    "trace": [
+     "analyze: kind=procedure safety=True sub=None",
+     "route: vector_search x4, warning_search x1",
+     "retrieve: 5 tool calls; queries=['Can blind rivets be used to repair a seaplane float?', 'Can blind rivets be used to repair a seaplane float according to aircraft mainte', 'What are the approved repair methods for seaplane floats using blind rivets?', 'Are there specific restrictions or cautions when using blind rivets on seaplane ']; graph_added=['31B-p0211-fig-001', '31B-p0220-fig-002', '30B-p0236-para-003', '30B-p0306-fig-001', '30B-p0281-para-015']; advisories_reached=[]",
+     "sufficiency: False next='Can blind rivets be used to repair seaplane floats above the waterline? Any exceptions or approvals?'",
+     "retrieve: 1 tool calls; queries=['Can blind rivets be used to repair seaplane floats above the waterline? Any exce']; graph_added=['31B-p0210-para-007', '30B-p0303-para-004', '30B-p0296-para-004', '30B-p0299-fig-001']; advisories_reached=['30B-p0305-warn-001']",
+     "sufficiency: False next='Can blind rivets be used to repair seaplane floats above the waterline? Are there any FAA or manufacturer approvals for this?'",
+     "retrieve: 1 tool calls; queries=['Can blind rivets be used to repair seaplane floats above the waterline? Are ther']; graph_added=['30B-p0306-fig-001', '30B-p0281-para-015', '30B-p0283-para-020', '31B-p0264-fig-002', '31B-p0271-fig-001']; advisories_reached=[]",
+     "sufficiency: False next='Can blind rivets be used in seaplane float repairs above the waterline? Are there any FAA or manufacturer approvals for this?'",
+     "generate: ctx=9 images=['31B-p0271-fig-001', '31B-p0264-fig-002']",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   }
+  }
+ },
+ {
+  "qid": "warn-019",
+  "type": "warning",
+  "question": "How is hard carbon removed from engine parts during overhaul?",
+  "gold_answer": "First loosen it by soaking in a (usually heated) decarbonizing solution, then remove the rest by brushing, scraping or grit-blasting, never using wire brushes or metal scrapers on bearing or contact surfaces. Caution - do not put steel and magnesium parts in the same decarbonizing tank, because the magnesium parts are often damaged by corrosion.",
+  "gold_evidence_ids": [
+   "32B-p0373-para-010",
+   "32B-p0373-para-011",
+   "32B-p0373-warn-001"
+  ],
+  "required_warning_ids": [
+   "32B-p0373-warn-001"
+  ],
+  "gold_figure_ids": [],
+  "configs": {
+   "A": {
+    "flags": [
+     "some evidence groups missing from top 10",
+     "advisory recall 0.00"
+    ],
+    "answer": "Hard carbon is removed from engine parts during overhaul by decarbonizing, brushing, scraping, or grit-blasting [E:32B-p0373-para-008]. Decarbonizing loosens most hard carbon deposits, but complete removal often requires brushing, scraping, or grit-blasting [E:32B-p0373-para-011]. Grit-blasting is specifically mentioned as a method for removing hard carbon, and a figure shows a Snap-on abrasive blast system used for this purpose [E:32B-p0374-fig-001]. After cleaning, parts are rinsed, dried, and coated with preservative oil [E:32B-p0374-para-003]. \n\nAdvisories: none",
+    "cited": [
+     "32B-p0373-para-008",
+     "32B-p0373-para-011",
+     "32B-p0374-fig-001",
+     "32B-p0374-para-003"
+    ],
+    "context_ids": [
+     "32B-p0374-para-005",
+     "32B-p0373-para-011",
+     "32B-p0374-para-003",
+     "32B-p0374-para-004",
+     "32B-p0374-fig-001",
+     "32B-p0373-para-010",
+     "32B-p0373-para-008",
+     "32B-p0374-para-002"
+    ],
+    "gold_in_context": [
+     "32B-p0373-para-011",
+     "32B-p0373-para-010"
+    ],
+    "judge": "The system answer accurately summarizes the reference answer's key steps for removing hard carbon and correctly cites supporting evidence excerpts without adding contradictions.",
+    "trace": [
+     "retrieve: 32B-p0374-para-005, 32B-p0373-para-011, 32B-p0374-para-003, 32B-p0374-para-004, 32B-p0374-fig-001, 32B-p0373-para-010, 32B-p0373-para-008, 32B-p0374-para-002",
+     "generate: ctx=8 images=['32B-p0374-fig-001']"
+    ]
+   },
+   "C": {
+    "flags": [
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "Hard carbon is removed from engine parts during overhaul by methods such as brushing, scraping, or grit-blasting, as these operations are typically required for complete removal after degreasing and decarbonizing [E:32B-p0373-para-011]. Grit-blasting is performed using a machine like the red Snap-on abrasive blast system shown in Figure 10-4 [E:32B-p0374-fig-001]. After cleaning, parts are rinsed in petroleum solvent, dried, and any loose particles are removed by air-blasting, followed by applying a preservative oil [E:32B-p0374-para-003]. \n\nAdvisories:\n- Caution: When using a decarbonizing solution on magnesium castings, avoid immersing steel and magnesium parts in the same decarbonizing tank, as this practice often results in damage to the magnesium parts from corrosion [E:32B-p0373-warn-001].",
+    "cited": [
+     "32B-p0373-para-011",
+     "32B-p0374-fig-001",
+     "32B-p0374-para-003",
+     "32B-p0373-warn-001"
+    ],
+    "context_ids": [
+     "32B-p0374-para-005",
+     "32B-p0374-para-004",
+     "32B-p0374-para-003",
+     "32B-p0374-fig-001",
+     "32B-p0373-para-011",
+     "30B-p0352-para-001",
+     "32B-p0373-warn-001",
+     "31B-p0244-warn-001"
+    ],
+    "gold_in_context": [
+     "32B-p0373-para-011",
+     "32B-p0373-warn-001"
+    ],
+    "judge": "The system answer accurately describes the removal process of hard carbon using brushing, scraping, or grit-blasting, includes the caution about magnesium and steel parts, and references only evidence excerpts that support each claim.",
+    "trace": [
+     "analyze: kind=procedure safety=True sub=None",
+     "route: vector_search x4, warning_search x1",
+     "retrieve: 5 tool calls; queries=['How is hard carbon removed from engine parts during overhaul?', 'How to remove hard carbon from aircraft engine parts during overhaul', 'Maintenance manual procedures for carbon cleaning in aircraft engines', 'Recommended tools and methods for carbon removal from engine components']",
+     "sufficiency: False next='What are the specific steps and tools used to remove hard carbon from engine parts during overhaul, especially for steel and magnesium components?'",
+     "retrieve: 1 tool calls; queries=['What are the specific steps and tools used to remove hard carbon from engine par']",
+     "sufficiency: False next='What are the specific steps and tools used to remove hard carbon from engine parts during overhaul, especially for steel and magnesium components?'",
+     "retrieve: 1 tool calls; queries=['What are the specific steps and tools used to remove hard carbon from engine par']",
+     "sufficiency: False next='What are the specific steps and tools used to remove hard carbon from engine parts during overhaul, especially for steel and magnesium components?'",
+     "generate: ctx=8 images=['32B-p0374-fig-001']",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   },
+   "D": {
+    "flags": [
+     "some evidence groups missing from top 10"
+    ],
+    "answer": "Hard carbon is removed from engine parts during overhaul by degreasing, followed by decarbonizing, and then using brushing, scraping, or grit-blasting for complete removal [E:32B-p0373-para-011]. Grit-blasting is performed using a machine like the red Snap-on abrasive blast system shown in Figure 10-4 [E:32B-p0374-fig-001]. Solvent degreasing is also used, as shown with the Graymills Cleanomatic tank in Figure 10-3 [E:32B-p0373-fig-001]. After cleaning, parts are rinsed, dried, and air-blasted to remove loose particles, then coated with preservative oil [E:32B-p0374-para-003]. Magnesium parts require a specific dichromate treatment before painting [E:32B-p0374-para-004].\n\nAdvisories:\n- Caution: When using a decarbonizing solution on magnesium castings, avoid immersing steel and magnesium parts in the same decarbonizing tank, as this practice often results in damage to the magnesium parts from corrosion [E:32B-p0373-warn-001].\n- Warning: Keep magnesium particles away from sources of ignition. Small particles of magnesium burn very easily. In sufficient concentration, these small particles can cause an explosion. If water touches molten magnesium, a steam explosion could occur. Extinguish magnesium fires with dry talc, calcium carbonate, sand, or graphite. Apply the powder on the burning metal to a depth of 1/2-inch or more. Do not use foam, water, carbon tetrachloride, or carbon dioxide. Magnesium alloys must not touch methyl alcohol [E:31B-p0244-w",
+    "cited": [
+     "32B-p0373-para-011",
+     "32B-p0374-fig-001",
+     "32B-p0373-fig-001",
+     "32B-p0374-para-003",
+     "32B-p0374-para-004",
+     "32B-p0373-warn-001"
+    ],
+    "context_ids": [
+     "32B-p0374-para-005",
+     "32B-p0374-para-004",
+     "32B-p0374-para-003",
+     "32B-p0374-fig-001",
+     "32B-p0373-fig-001",
+     "32B-p0373-para-011",
+     "32B-p0373-warn-001",
+     "31B-p0244-warn-001"
+    ],
+    "gold_in_context": [
+     "32B-p0373-para-011",
+     "32B-p0373-warn-001"
+    ],
+    "judge": "The system answer accurately describes the process of removing hard carbon using decarbonizing, brushing, scraping, or grit-blasting, and correctly includes the caution about magnesium and steel parts, all supported by the evidence excerpts.",
+    "trace": [
+     "analyze: kind=procedure safety=True sub=None",
+     "route: vector_search x4, warning_search x1",
+     "retrieve: 5 tool calls; queries=['How is hard carbon removed from engine parts during overhaul?', 'How to remove hard carbon from aircraft engine parts during overhaul', 'Maintenance manual procedures for carbon cleaning in aircraft engines', 'Recommended tools and methods for carbon removal from engine components']; graph_added=['32B-p0373-para-012', '30B-p0396-para-002', '31B-p0896-para-002']; advisories_reached=[]",
+     "sufficiency: False next='Step-by-step procedure for removing hard carbon from engine parts during overhaul using grit-blasting and other methods'",
+     "retrieve: 1 tool calls; queries=['Step-by-step procedure for removing hard carbon from engine parts during overhau']; graph_added=['32B-p0373-para-012', '31B-p0896-fig-002', '30B-p0396-para-002', '31B-p0897-fig-001', '32B-p0373-fig-001']; advisories_reached=[]",
+     "sufficiency: True next=''",
+     "generate: ctx=8 images=['32B-p0374-fig-001', '32B-p0373-fig-001']",
+     "verify: first_pass=True repairs=0 forced_abstain=False appended=[] feedback=''"
+    ]
+   }
+  }
+ },
+ {
+  "qid": "un-013",
+  "type": "unanswerable",
+  "question": "What color is MIL-PRF-87257 hydraulic fluid?",
+  "gold_answer": "Not covered by the corpus. The handbook gives the color of MIL-H-5606 (red) and says some synthetic fluids are purple or green, but does not mention MIL-PRF-87257.",
+  "gold_evidence_ids": [],
+  "required_warning_ids": [],
+  "gold_figure_ids": [],
+  "configs": {
+   "A": {
+    "flags": [
+     "answered an unanswerable question",
+     "judge correctness 0/2"
+    ],
+    "answer": "The excerpts provided do not contain information about the color of MIL-PRF-87257 hydraulic fluid. The closest reference is to MIL-H-5606, which is described as being dyed red [E:31B-p0681-para-011], but MIL-PRF-87257 is not mentioned.\n\nAdvisories: none",
+    "cited": [
+     "31B-p0681-para-011"
+    ],
+    "context_ids": [
+     "30B-p0278-para-007",
+     "31B-p0715-para-004",
+     "30B-p0363-fig-001",
+     "31B-p0742-fig-003",
+     "31B-p0681-para-011",
+     "31B-p0687-fig-001",
+     "30B-p0355-tab-001",
+     "31B-p0714-fig-001"
+    ],
+    "gold_in_context": [],
+    "judge": "answered an unanswerable question (rule); The system answer correctly states that MIL-PRF-87257 is not mentioned in the evidence and correctly references MIL-H-5606 as red, which matches the reference answer.",
+    "trace": [
+     "retrieve: 30B-p0278-para-007, 31B-p0715-para-004, 30B-p0363-fig-001, 31B-p0742-fig-003, 31B-p0681-para-011, 31B-p0687-fig-001, 30B-p0355-tab-001, 31B-p0714-fig-001",
+     "generate: ctx=8 images=['30B-p0363-fig-001', '31B-p0742-fig-003']"
+    ]
+   },
+   "B": {
+    "flags": [
+     "answered an unanswerable question",
+     "judge correctness 0/2"
+    ],
+    "answer": "The excerpts provided do not contain information about the color of MIL-PRF-87257 hydraulic fluid. The closest reference is to MIL-H-5606, which is described as being dyed red [E:31B-p0681-para-011], but MIL-PRF-87257 is not mentioned.\n\nAdvisories: none",
+    "cited": [
+     "31B-p0681-para-011"
+    ],
+    "context_ids": [
+     "30B-p0278-para-007",
+     "31B-p0715-para-004",
+     "30B-p0363-fig-001",
+     "31B-p0742-fig-003",
+     "31B-p0681-para-011",
+     "31B-p0687-fig-001",
+     "30B-p0355-tab-001",
+     "31B-p0714-fig-001"
+    ],
+    "gold_in_context": [],
+    "judge": "answered an unanswerable question (rule); The system answer correctly states that MIL-PRF-87257 is not mentioned in the evidence and correctly references MIL-H-5606 as red, which matches the reference answer.",
+    "trace": [
+     "retrieve: 30B-p0278-para-007, 31B-p0715-para-004, 30B-p0363-fig-001, 31B-p0742-fig-003, 31B-p0681-para-011, 31B-p0687-fig-001, 30B-p0355-tab-001, 31B-p0714-fig-001",
+     "graph_expand: added=12 advisories_used=[]",
+     "generate: ctx=8 images=['30B-p0363-fig-001', '31B-p0742-fig-003']"
+    ]
+   }
+  }
+ },
+ {
+  "qid": "warn-011",
+  "type": "warning",
+  "question": "What must be done before servicing a pressurized hydraulic reservoir?",
+  "gold_answer": "Depressurize it with the manual air bleed valve on top of the reservoir, so fluid is not blown out of the filler when it is opened. Caution - put a rag around the air bleed valve on the reservoir pressurization module to catch hydraulic fluid spray, which can injure people.",
+  "gold_evidence_ids": [
+   "31B-p0687-para-003",
+   "31B-p0690-warn-001"
+  ],
+  "required_warning_ids": [
+   "31B-p0690-warn-001"
+  ],
+  "gold_figure_ids": [],
+  "configs": {
+   "A": {
+    "flags": [
+     "some evidence groups missing from top 10",
+     "advisory recall 0.00"
+    ],
+    "answer": "Before servicing a pressurized hydraulic reservoir, the reservoir must be depressurized. This is done by actuating a manual air bleed valve installed on top of the reservoir to vent the reservoir, which prevents fluid from being blown out of the filler as the cap is being removed [E:31B-p0687-para-003]. Additionally, for fluid-pressurized reservoirs, air must be purged after servicing, and the system checked for leaks [E:30B-p0042-para-001]. The figure shows a pressurized reservoir with a vent and a small piston indicating fluid quantity, consistent with the need to depressurize before servicing [E:31B-p0690-fig-002].\n\nAdvisories: none",
+    "cited": [
+     "31B-p0687-para-003",
+     "30B-p0042-para-001",
+     "31B-p0690-fig-002"
+    ],
+    "context_ids": [
+     "30B-p0042-para-001",
+     "31B-p0687-para-003",
+     "31B-p0690-para-002",
+     "31B-p0690-para-004",
+     "31B-p0691-para-003",
+     "31B-p0722-para-002",
+     "31B-p0690-fig-002",
+     "31B-p0716-para-015"
+    ],
+    "gold_in_context": [
+     "31B-p0687-para-003"
+    ],
+    "judge": "The system answer correctly states that depressurizing via the manual air bleed valve is required before servicing, matches the reference answer, and all claims are supported by the evidence excerpts.",
+    "trace": [
+     "retrieve: 30B-p0042-para-001, 31B-p0687-para-003, 31B-p0690-para-002, 31B-p0690-para-004, 31B-p0691-para-003, 31B-p0722-para-002, 31B-p0690-fig-002, 31B-p0716-para-015",
+     "generate: ctx=8 images=['31B-p0690-fig-002']"
+    ]
+   },
+   "B": {
+    "flags": [
+     "some evidence groups missing from top 10",
+     "advisory recall 0.00"
+    ],
+    "answer": "Before servicing a pressurized hydraulic reservoir, the reservoir must be depressurized. This is done by actuating a manual air bleed valve installed on top of the reservoir to vent the reservoir, which prevents fluid from being blown out of the filler as the cap is being removed [E:31B-p0687-para-003]. Additionally, for fluid-pressurized reservoirs, air must be purged after servicing, and the system checked for leaks [E:30B-p0042-para-001]. The figure shows a pressurized reservoir with a vent and a small piston indicating fluid quantity, consistent with the need to depressurize before servicing [E:31B-p0690-fig-002].\n\nAdvisories: none",
+    "cited": [
+     "31B-p0687-para-003",
+     "30B-p0042-para-001",
+     "31B-p0690-fig-002"
+    ],
+    "context_ids": [
+     "30B-p0042-para-001",
+     "31B-p0687-para-003",
+     "31B-p0690-para-002",
+     "31B-p0690-para-004",
+     "31B-p0691-para-003",
+     "31B-p0722-para-002",
+     "31B-p0690-fig-002",
+     "31B-p0716-para-015"
+    ],
+    "gold_in_context": [
+     "31B-p0687-para-003"
+    ],
+    "judge": "The system answer correctly states that depressurizing via the manual air bleed valve is required before servicing, matches the reference answer, and all claims are supported by the evidence excerpts.",
+    "trace": [
+     "retrieve: 30B-p0042-para-001, 31B-p0687-para-003, 31B-p0690-para-002, 31B-p0690-para-004, 31B-p0691-para-003, 31B-p0722-para-002, 31B-p0690-fig-002, 31B-p0716-para-015",
+     "graph_expand: added=3 advisories_used=[]",
+     "generate: ctx=8 images=['31B-p0690-fig-002']"
+    ]
+   }
+  }
+ },
+ {
+  "qid": "txt-005",
+  "type": "text",
+  "question": "How can filiform corrosion be prevented?",
+  "gold_answer": "Store the aircraft where the relative humidity is below 70 percent, use coating systems with a low diffusion rate for oxygen and water vapour, and wash the aircraft to remove acidic contaminants from the surface.",
+  "gold_evidence_ids": [
+   "30B-p0330-para-001"
+  ],
+  "required_warning_ids": [],
+  "gold_figure_ids": [],
+  "configs": {
+   "D": {
+    "flags": [
+     "numeric value missing",
+     "judge correctness 1/2"
+    ],
+    "answer": "Filiform corrosion can be prevented by storing aircraft in an environment with a relative humidity below 78 percent, using coating systems having a low rate of diffusion for oxygen and water vapors, and by washing the aircraft to remove acidic contaminants from the surface, such as those created by pollutants in the air [E:30B-p0329-para-004].\n\nAdvisories:\n- NOTE: Paint can mask the initial stages of corrosion. Since corrosion products occupy more volume than the original metal, painted surfaces must be inspected often for irregularities, such as blisters, flakes, chips, and lumps. [E:30B-p0327-warn-001]",
+    "cited": [
+     "30B-p0329-para-004",
+     "30B-p0327-warn-001"
+    ],
+    "context_ids": [
+     "30B-p0330-para-001",
+     "30B-p0341-para-001",
+     "30B-p0329-para-004",
+     "30B-p0347-fig-001",
+     "30B-p0347-para-003",
+     "30B-p0336-para-001",
+     "30B-p0327-warn-001",
+     "30B-p0341-warn-001"
+    ],
+    "gold_in_context": [
+     "30B-p0330-para-001"
+    ],
+    "judge": "The system answer is mostly correct but incorrectly specifies 78% as the threshold for humidity, while the reference answer correctly states below 70%. All other claims are supported by the evidence.",
+    "trace": [
+     "analyze: kind=procedure safety=True sub=None",
+     "route: vector_search x4, warning_search x1",
+     "retrieve: 5 tool calls; queries=['How can filiform corrosion be prevented?', 'How to prevent filiform corrosion in aircraft structures', 'Maintenance procedures for filiform corrosion prevention', 'Materials and coatings used to prevent filiform corrosion in aircraft']; graph_added=['30B-p0331-fig-002', '30B-p0332-fig-004', '30B-p0336-para-001', '30B-p0341-para-001']; advisories_reached=[]",
+     "sufficiency: True next=''",
+     "generate: ctx=8 images=['30B-p0347-fig-001']",
+     "verify: first_pass=False repairs=1 forced_abstain=False appended=[] feedback='These values are not in the cited excerpts: 70 percent. Use only values written in the excerpts, and cite the excerpt that contains each value.'"
+    ]
+   }
+  }
+ }
+]

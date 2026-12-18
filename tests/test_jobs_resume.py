@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -64,6 +65,20 @@ def test_simulated_kill_then_resume_matches_uninterrupted(tmp_path, monkeypatch)
 
 
 def test_ctrl_c_finishes_current_item_then_stops(tmp_path, monkeypatch):
+    # An earlier test's asyncio loop (Streamlit AppTest) can leave the signal wake-up fd pointing at a
+    # closed socket; raising SIGINT would then report a spurious OSError on Windows.
+    old_fd = signal.set_wakeup_fd(-1)
+    try:
+        _ctrl_c_case(tmp_path, monkeypatch)
+    finally:
+        if old_fd != -1:
+            try:
+                signal.set_wakeup_fd(old_fd)
+            except (OSError, ValueError):
+                pass
+
+
+def _ctrl_c_case(tmp_path, monkeypatch) -> None:
     n = 30
     reference = clean_reference(tmp_path, n)
     base = tmp_path / "ctrlc"

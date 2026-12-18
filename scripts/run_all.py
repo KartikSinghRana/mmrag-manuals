@@ -4,12 +4,14 @@
     python -m scripts.run_all --build-only     # parse, describe, embed, graph
     python -m scripts.run_all --split test     # evaluate one split only
     python -m scripts.run_all --configs A B    # evaluate some configs only
+    python -m scripts.run_all --no-ablation    # skip the post-hoc verifier-off runs (C-noverify, D-noverify)
 
 Steps, in order:
   1. job stages from configs/jobs.yaml `pipeline` (parse -> element store, describe_figures,
      embed_text, embed_images): long, resumable (python -m scripts.jobs status shows progress)
   2. python -m scripts.build_graph                           (seconds)
-  3. eval:<cfg>:<split> then judge:<cfg>:<split> stages      (long, resumable)
+  3. eval:<cfg>:<split> then judge:<cfg>:<split> stages      (long, resumable); cfg is A-D, then
+     C-noverify and D-noverify for the post-hoc verifier ablation
   4. eval.report, eval.charts, eval.failures, eval.judge_calibration, eval.judge_agreement (seconds)
 
 Stop at any time with Ctrl+C (once: finishes the current item) or `python -m scripts.jobs stop`;
@@ -57,6 +59,9 @@ def run_module(mod: str, args: list[str]) -> bool:
     return rc == 0
 
 
+ABLATION = ["C-noverify", "D-noverify"]
+
+
 def main(argv: list[str] | None = None) -> int:
     setup()
     from mmrag.common import config
@@ -66,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--build-only", action="store_true")
     ap.add_argument("--split", choices=["dev", "test"], action="append",
                     help="evaluation split(s); default both")
-    ap.add_argument("--configs", nargs="+", default=["A", "B", "C", "D"], choices=["A", "B", "C", "D"])
+    ap.add_argument("--configs", nargs="+", default=["A", "B", "C", "D"], choices=["A", "B", "C", "D"] + ABLATION)
+    ap.add_argument("--no-ablation", action="store_true", help="skip the verifier-off runs (C-noverify, D-noverify)")
     ap.add_argument("--no-progress", action="store_true", help="log progress lines only (no bar)")
     a = ap.parse_args(argv)
     setup_logging()
@@ -79,9 +85,12 @@ def main(argv: list[str] | None = None) -> int:
     if a.build_only:
         return 0
     splits = a.split or ["dev", "test"]
+    configs = list(a.configs)
+    if not a.no_ablation:  # the ablation of each agent config that is evaluated
+        configs += [v for v in ABLATION if v.split("-")[0] in configs and v not in configs]
     for split in splits:
         for kind in ("eval", "judge"):
-            for cfg in a.configs:
+            for cfg in configs:
                 if not run_stage(f"{kind}:{cfg}:{split}", a.no_progress):
                     return 1
     if not run_module("eval.report", []):  # both splits into one results.csv / results_table.md

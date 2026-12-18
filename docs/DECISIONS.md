@@ -250,3 +250,21 @@ Each entry records what was chosen, the alternatives, and why.
 
   The test split was not run until these settings were frozen.
 - **QA fix found on dev:** the original un-015 was partly answerable. `check_unanswerable` missed the plural "chip detectors" and is now plural-aware. The question was replaced under the same id; the split is unchanged.
+- **Metric fix found on dev, before any test result was looked at.**
+  - The bug: numeric EM compared a unitless gold value (such as the range "30-50") with the raw answer text. An answer that wrote "30–50" with an en dash failed, although `normalize_numeric_text` exists for exactly this case. It happened on fig-013 in all four configs.
+  - The fix: the comparison now uses normalized text, with a regression test in `tests/test_numeric_verifier.py`.
+  - Re-scoring: an eval stage now recomputes its metrics from the stored answers when it assembles. Re-running a finished `eval:<cfg>:<split>` stage therefore re-scores it with the current `eval/metrics.py` without generating again.
+  - System behaviour is unchanged: the verifier does not use this function.
+- **Abstention detection was not changed after the freeze.** On dev un-013, A and B declined in prose ("The excerpts provided do not contain information about…"), and the detector does not recognise that wording. Those answers count as non-abstentions, and the failure analysis reports them.
+- **Judge parser fix (test run).**
+  - The bug: for fig-017, the judge's JSON reply contained an unescaped inch mark (`5/8"-24`), and the item failed in A, B and C.
+  - The fix: `parse_judgement` now falls back to reading the two integer scores by pattern; a test covers it. The three failed items were re-judged; no other judgement changed.
+- **Post-hoc ablation: verifier off (`eval:C-noverify:<split>`, `eval:D-noverify:<split>`).**
+  - Why: on test, the agent configs abstained on 11–12 answerable questions, and every one was forced by the verifier (`results/failure_analysis.md`). The 2×2 cannot separate the agent from the verifier, so C and D were re-run with `verify=False` on both splits.
+  - What did not change: no setting was changed or chosen because of it, and the main results stay as run.
+  - Where it is reported: in a separate, labelled section of `results/results_table.md`, with paired differences against the verifier-on configs and against A and B, and a question-by-question tally of what the verifier changed.
+  - What it found: the verifier caused the agent's whole correctness loss (C-noverify − C judge correctness +0.092 [+0.04, +0.15]); without it the agent matches single-pass RAG (C-noverify − A +0.004 [−0.05, +0.05]).
+- **The agent configs are not exactly reproducible run to run; this is reported, not fixed.**
+  - Found by the ablation: the rerun's context differed in 11 of 120 test questions for C and 9 for D. The analyze step, an LLM call at temperature 0 through Ollama, wrote slightly different sub-queries. Recall was unchanged in every one.
+  - Where the context was identical and the verifier passed the first answer, the answers were byte-identical (C 96/96, D 95/95), so generation itself repeated exactly.
+  - Not fixed: the system is frozen. The single runs are reported, the committed `results/raw/` reproduces every table exactly, and the variation is stated in the limitations. The report computes it (`eval/report.py`, "Context differs between the two runs").

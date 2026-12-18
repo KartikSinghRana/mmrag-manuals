@@ -75,8 +75,15 @@ def main(argv: list[str] | None = None) -> int:
 
             judge = judge or Judge()
             j = judge.score(q, res)
-        cited = [{"id": c["element_id"], "text": " ".join(store.get(c["element_id"]).text.split())[:300]}
-                 for c in res["citations"]]
+        cited = []
+        for c in res["citations"]:
+            e = store.get(c["element_id"])
+            ev = {"id": e.id, "page": f"{e.doc_id} p{e.page}", "text": " ".join(e.text.split())[:600]}
+            if e.meta.get("inner_text"):  # labels printed inside a figure (often where the values are)
+                ev["figure_labels"] = " ".join(e.meta["inner_text"].split())[:400]
+            if e.image_path:
+                ev["image"] = f"{config.load('parsing')['parsed_dir']}/{e.image_path}"
+            cited.append(ev)
         prev = old.get((qid, cfg, h), {})
         rows.append({
             "qid": qid, "config": cfg, "type": q["type"], "question": q["question"], "gold_answer": q["gold_answer"],

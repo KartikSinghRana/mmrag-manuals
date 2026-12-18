@@ -48,7 +48,7 @@ class Element(BaseModel):
     headers: list[str] | None = None
     # figures
     figure_label: str | None = None  # e.g. "Figure 13-45"
-    image_path: str | None = None  # repo-relative path of the PNG crop
+    image_path: str | None = None  # PNG crop, relative to parsed_dir (configs/parsing.yaml)
     caption_id: str | None = None
     description: str | None = None  # dense VLM description of a figure
     meta: dict[str, Any] = Field(default_factory=dict)

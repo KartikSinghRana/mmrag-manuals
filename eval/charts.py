@@ -25,7 +25,8 @@ NAMES = {"A": "A standard RAG", "B": "B graph RAG", "C": "C agent", "D": "D agen
 TEXT, TEXT2, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
 MAIN = [("recall@10", "Recall@10"), ("all@10", "All evidence\n@10"), ("figure_acc", "Figure\naccuracy"),
         ("numeric_em", "Numeric\nEM"), ("warning_recall", "Warning\nrecall"), ("judge_correctness", "Judge\ncorrectness"),
-        ("judge_faithfulness", "Judge\nfaithfulness"), ("abstention_recall", "Abstention\nrecall")]
+        ("judge_faithfulness", "Judge\nfaithfulness"), ("abstention_precision", "Abstention\nprecision"),
+        ("abstention_recall", "Abstention\nrecall")]
 
 
 def _style(ax: Any) -> None:
@@ -97,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     plt.rcParams.update({"font.size": 9, "text.color": TEXT, "axes.labelcolor": TEXT2})
 
     # 1. main quality metrics
-    fig, ax = plt.subplots(figsize=(11, 4.6), facecolor=SURFACE)
+    fig, ax = plt.subplots(figsize=(12.5, 4.6), facecolor=SURFACE)
     grouped(ax, [m for m, _ in MAIN], [lab for _, lab in MAIN], configs, val, ci)
     ax.set_ylabel("Score (0-1)")
     ax.set_title(f"Answer and retrieval quality by configuration ({split} split; whiskers: bootstrap 95% CI)",

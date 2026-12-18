@@ -2,6 +2,7 @@
 
     python -m scripts.jobs run eval:A:dev       # config A on the dev split
     python -m scripts.jobs run eval:B:test      # config B on the test split
+    python -m scripts.jobs run eval:C-noverify:test   # post-hoc ablation: agent with the verifier off
 
 Each item stores the full AnswerResult (with trace) and the per-question metrics
 (eval/metrics.py). When all items are done, the stage writes
@@ -50,8 +51,11 @@ class EvalStage(Stage):
     max_attempts = 2
 
     def __init__(self, cfg_name: str, split: str) -> None:
-        if cfg_name not in ("A", "B", "C", "D"):
-            raise ValueError(f"unknown config {cfg_name}")
+        base, _, variant = cfg_name.partition("-")
+        if base not in ("A", "B", "C", "D") or variant not in ("", "noverify") or (variant and base in ("A", "B")):
+            raise ValueError(f"unknown config {cfg_name} (A-D, or C-noverify / D-noverify)")
+        self.base, self.variant = base, variant
+        self.verify = False if variant == "noverify" else None
         if split not in ("dev", "test", "all"):
             raise ValueError(f"unknown split {split}")
         self.cfg_name, self.split = cfg_name, split
@@ -60,10 +64,11 @@ class EvalStage(Stage):
 
     def fingerprint(self) -> dict[str, Any]:
         qs = hashlib.sha1(json.dumps([[q["id"], q["question"]] for q in self.qa.values()]).encode()).hexdigest()[:12]
-        names = ("pipeline", "retrieval", "graph") + (("agent", "verify") if self.cfg_name in ("C", "D") else ())
+        names = ("pipeline", "retrieval", "graph") + (("agent", "verify") if self.base in ("C", "D") else ())
         files = {n: config.load(n) for n in names}
         m = config.load("models")
-        return {"config": self.cfg_name, "questions": qs, **files,
+        extra = {"variant": self.variant} if self.variant else {}
+        return {"config": self.base, **extra, "questions": qs, **files,
                 "vlm": {k: m["vlm"][k] for k in ("backend", "image_max_pixels", "generation")},
                 "vlm_model": m["vlm"][m["vlm"]["backend"]].get("model") or m["vlm"][m["vlm"]["backend"]].get("model_id"),
                 "embedders": {k: m[k]["model_id"] for k in ("text_embedder", "image_embedder", "reranker")}}
@@ -86,12 +91,21 @@ class EvalStage(Stage):
         from eval.metrics import question_metrics
 
         q = self.qa[key]
-        r = self.pipe.answer(q["question"], self.cfg_name).model_dump()
+        r = self.pipe.answer(q["question"], self.base, self.verify).model_dump()
         m = question_metrics(q, r, lambda wid: self.pipe.store.get(wid).text)
         return {"qid": key, "type": q["type"], "config": self.cfg_name, "result": r, "metrics": m}
 
     def assemble(self, results: Iterator[tuple[str, Any]], ctx: StageContext) -> None:
-        rows = [res for _, res in results]
+        """Metrics are recomputed here from the stored answers, so re-running a finished stage
+        re-scores it with the current eval/metrics.py without generating anything again."""
+        from eval.metrics import question_metrics
+        from mmrag.parsing.store import ElementStore
+
+        store = ElementStore()
+        rows = []
+        for _, res in results:
+            q = self.qa[res["qid"]]
+            rows.append({**res, "metrics": question_metrics(q, res["result"], lambda wid: store.get(wid).text)})
         path = raw_path("eval", self.cfg_name, self.split)
         write_jsonl(path, rows)
         log.info("Wrote %d answers to %s", len(rows), path)

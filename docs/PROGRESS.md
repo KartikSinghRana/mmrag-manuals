@@ -21,12 +21,44 @@ Long jobs registered so far, with their exact resume commands. Each is safe to r
 | `describe_figures` | One VLM description per figure crop (1,336 items) | `python -m scripts.jobs run describe_figures` | 34.4 min |
 | `embed_text` | bge-m3 over the retrieval units; assembles dense + BM25 index (9,965 texts) | `python -m scripts.jobs run embed_text` | 3.1 min |
 | `embed_images` | SigLIP over the figure crops (1,336) | `python -m scripts.jobs run embed_images` | 2.9 min |
-| `eval:<cfg>:<split>` | Answers every question of a split with config A/B/C/D (`results/raw/eval_<cfg>_<split>.jsonl`) | `python -m scripts.jobs run eval:D:test` | dev, 30 questions, including model load: A 1.9 min, B 2.1 min, C 3.5 min, D 3.5 min |
-| `judge:<cfg>:<split>` | LLM judge scores for one config's answers (`results/raw/judge_<cfg>_<split>.jsonl`) | `python -m scripts.jobs run judge:D:test` | dev, 30 answers: 0.4–0.5 min per config |
+| `eval:<cfg>:<split>` | Answers every question of a split with config A/B/C/D (`results/raw/eval_<cfg>_<split>.jsonl`) | `python -m scripts.jobs run eval:D:test` | test, 120 questions, including model load: A 6.1 min, B 6.0 min, C 10.4 min, D 10.8 min. Dev, 30 questions: A 1.9, B 2.1, C 3.5, D 3.5 min |
+| `judge:<cfg>:<split>` | LLM judge scores for one config's answers (`results/raw/judge_<cfg>_<split>.jsonl`) | `python -m scripts.jobs run judge:D:test` | test, 120 answers: 1.2–1.5 min per config; dev: 0.4–0.5 min |
+| `eval:C-noverify:<split>`, `eval:D-noverify:<split>` | Post-hoc ablation: C or D with the verifier off | `python -m scripts.jobs run eval:C-noverify:test` (then `judge:C-noverify:test`; same for D and for `dev`) | test: 9.9 min (C), 10.2 min (D); judge 1.4 min each |
 
 Everything in order (resumable; stops at the first stage that stops or fails): `python -m scripts.run_all`.
 
 After changing structure rules, rebuild the element store without Docling: `python -m scripts.build_store`, then re-run `embed_text` (only changed texts are re-embedded) and `python -m scripts.build_graph` (seconds).
+
+## 2026-12-18 — Phases 8b and 10: test results, verifier ablation, failure analysis, docs
+
+**Done**
+- **Test 2×2** (120 questions, settings frozen on dev; `results/results_table.md`, `results/results.csv`, 3 charts in `results/figures/`):
+  - Warning recall: A 0.583, B 0.917, C 0.861, D 0.889. Paired B − A +0.333 [+0.11, +0.56].
+  - Judge correctness: A 0.917, B 0.929, C 0.829, D 0.838. Paired C − A −0.087 [−0.15, −0.02].
+  - Abstention precision: A/B 1.000, C 0.538, D 0.560. C abstained on 12 answerable questions and D on 11, every one forced by the verifier.
+  - Latency p50: A 1.88 s, B 2.08 s, C 4.44 s, D 4.73 s; LLM calls 1 / 1 / 3.90 / 3.87.
+- **Post-hoc verifier-off ablation** (`eval:C-noverify:*`, `eval:D-noverify:*`; D-018):
+  - Judge correctness with the verifier off: C 0.921, D 0.912. Abstention precision returns to 1.000.
+  - Without the verifier, the agent matches single-pass RAG: C-noverify − A +0.004 [−0.05, +0.05].
+  - The verifier caught one unanswerable question per config (un-018) and cost 11–13 answers. Its repair round never raised a score.
+- **Run-to-run variation found and reported (D-018).** The agent's analyze step did not reproduce its sub-queries in the rerun: 11 (C) and 9 (D) of 120 test contexts differed, with recall unchanged. Answers were byte-identical wherever the context was identical and the verifier passed the first answer (C 96/96, D 95/95).
+- **Failure analysis:** `results/failure_analysis.md` has 19 cases, a root-cause table, the ablation, the fixes (not applied) and the judge-bias note. `results/failures_{test,dev}.md` list every failing question with traces (test 49, dev 9).
+- **Judge calibration:** `eval/judge_calibration.jsonl` holds 25 judged rows (config D). Cited figures now include their printed labels and crop path, so a human can check values. `results/judge_agreement.md` is pending until the human scores are filled in.
+- **Fixes during the test run** (D-018):
+  - numeric EM on unitless ranges with an en dash (metric only; all eval stages re-scored by re-assembling);
+  - judge reply with an unescaped inch mark (parser fallback; 3 items re-judged).
+- **Demo checked end to end** through Streamlit's agent API (D, B and C questions): answer, citations, figure crop, page preview with outline, trace.
+  - Fixed: figure crops were looked up at the wrong path (crops live under `data/parsed/`).
+  - An abstention now shows "Closest evidence" and the generator's own text instead of "Citations".
+  - First question: 68 s cold, 32 s after a restart (model loading); warm questions 1.1–5 s.
+- **Docs:** README results, limitations and measured runtimes; REPORT_NOTES sections 5 and 6; VIVA_QA results questions. Every number was checked against `results/results_table.md` by script.
+- **Tests:** 70 pass. New: report tally, abstention view, figure crop rendering. The Ctrl+C test now clears a stale signal wake-up fd left by the AppTests (it caused a spurious warning on Windows).
+
+**C: free:** 8.88 GB. No folder this project could write to on C: has grown.
+
+**Resume commands for this phase:** `python -m scripts.jobs run eval:<cfg>:test` and `judge:<cfg>:test` for cfg in A, B, C, D, C-noverify, D-noverify; then `python -m eval.report`, `python -m eval.charts`, `python -m eval.failures --split test` (and `--split dev`), `python -m eval.judge_calibration`, `python -m eval.judge_agreement`.
+
+**Next (needs you):** fill in `human_correctness` and `human_faithfulness` in `eval/judge_calibration.jsonl`, then run `python -m eval.judge_agreement`. Stretch items remain open: reranker ablation, parser fixes, out-of-domain slice.
 
 ## 2026-12-18 — Phases 5, 6, 7 and 9: configs A–D, agent, verifier, evaluation, demo
 

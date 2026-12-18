@@ -68,7 +68,7 @@ with st.form("ask", border=False):
     with st.container(horizontal=True, vertical_alignment="bottom"):
         question = st.text_input("Question", key="question", placeholder="Ask about a procedure, a spec, a figure or a warning",
                                  max_chars=500)
-        submitted = st.form_submit_button("Ask", icon=":material/send:", type="primary")
+        submitted = st.form_submit_button("Ask", icon=":material/send:", type="primary", key="ask_button")
 
 if submitted and question.strip():
     with st.status(":shimmer[Retrieving and answering]", type="compact") as status:
@@ -97,6 +97,9 @@ st.subheader(f"Answer · {CONFIGS[res['config']]}")
 if res["abstained"]:
     st.warning("The excerpts retrieved do not contain the answer, so the system abstained.",
                title="Insufficient evidence", icon=":material/do_not_disturb_on:")
+    if res["answer"].strip() not in ("", "INSUFFICIENT_EVIDENCE"):  # the reply said more than the abstain token
+        with st.expander("What the generator wrote"):
+            st.markdown(answer_md)
 else:
     with st.container(border=True):
         st.markdown(answer_md)
@@ -111,18 +114,19 @@ if note := ds.verifier_note(res["trace"]):
 
 left, right = st.columns([5, 6], gap="large")
 with left:
-    st.subheader("Citations")
+    st.subheader("Closest evidence" if res["abstained"] else "Citations")
     if not cites:
         st.caption("No citations.")
     else:
         rows = [{"#": num[c["element_id"]], "handbook": c["doc_id"], "page": c["page"],
                  "section": " › ".join(c["section_path"][-2:]), "label": c.get("label") or "",
                  "element": c["element_id"]} for c in cites]
-        st.dataframe(rows, hide_index=True, alt="Elements cited in the answer, with handbook, page and section")
+        st.dataframe(rows, hide_index=True, alt=("Elements the abstaining reply pointed to" if res["abstained"] else
+                                                 "Elements cited in the answer") + ", with handbook, page and section")
     figs = [f for f in res["figure_ids"] if ds.element(f) and ds.element(f).get("image_path")]
     for fid in figs[:3]:
         e = ds.element(fid)
-        st.image(str(ROOT / e["image_path"]), caption=f"[{num.get(fid, '-')}] {e.get('figure_label') or fid} · "
+        st.image(ds.crop_path(e), caption=f"[{num.get(fid, '-')}] {e.get('figure_label') or fid} · "
                  f"{e['doc_id']} p{e['page']}",
                  alt=f"Figure cited in the answer: {(e.get('text') or e.get('figure_label') or fid)[:120]}")
 

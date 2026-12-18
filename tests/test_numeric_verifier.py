@@ -86,3 +86,10 @@ def test_gold_values_present():
     assert gold_values_present(ans, ["90 in-lb", "32 PSI"])
     assert not gold_values_present(ans, ["95 in-lb"])
     assert gold_values_present("Use part number MS20470.", ["MS20470"])
+
+
+def test_unitless_range_matches_any_dash():
+    # fig-013 on dev: the model wrote an en dash, the gold value has a hyphen
+    assert gold_values_present("The reservoir pressure is 30\u201350 psi.", ["3,000", "30-50"]) is False
+    assert gold_values_present("3,000 psi acts on it; the reservoir is at 30\u201350 psi.", ["3,000", "30-50"])
+    assert not gold_values_present("the reservoir is at 30 psi and 3,000 psi", ["30-50"])

@@ -1,0 +1,16 @@
+{
+ "rows": 25,
+ "correctness": {
+  "n": 0,
+  "percent_agreement": null,
+  "kappa": null,
+  "kappa_quadratic": null
+ },
+ "faithfulness": {
+  "n": 0,
+  "percent_agreement": null,
+  "kappa": null,
+  "kappa_quadratic": null
+ },
+ "human_scored": 0
+}

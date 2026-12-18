@@ -19,7 +19,15 @@ from typing import Any
 from mmrag.common.env import setup
 
 CONFIGS = ["A", "B", "C", "D"]
-NAMES = {"A": "A standard RAG", "B": "B graph RAG", "C": "C agent", "D": "D agent + graph"}
+NAMES = {"A": "A standard RAG", "B": "B graph RAG", "C": "C agent", "D": "D agent + graph",
+         "C-noverify": "C, verifier off", "D-noverify": "D, verifier off"}
+# Post-hoc ablation (run after the main results were fixed; not used to change any setting):
+# the agent configs with the verifier switched off, compared with the same configs verifier on.
+ABLATION = [("C", "C-noverify"), ("D", "D-noverify")]
+# Paired comparisons for the ablation: the verifier's effect, then the agent without verifier against single-pass RAG.
+ABL_PAIRS = [("C-noverify", "C"), ("D-noverify", "D"), ("C-noverify", "A"), ("D-noverify", "B")]
+ABL_SHOW = ["numeric_em", "figure_acc", "warning_recall", "judge_correctness", "correct_rate", "judge_faithfulness",
+            "abstention_precision", "abstention_recall", "latency_p50", "llm_calls"]
 SHOW = [("recall@5", "Recall@5"), ("recall@10", "Recall@10"), ("all@10", "All evidence@10"),
         ("figure_acc", "Figure accuracy"), ("numeric_em", "Numeric EM"), ("warning_recall", "Warning recall"),
         ("judge_correctness", "Judge correctness (0-1)"), ("correct_rate", "Judge: fully correct"),
@@ -49,6 +57,27 @@ def load(cfg: str, split: str) -> dict[str, dict[str, Any]] | None:
                 m["correct_rate"] = float(j["correctness"] == 2)
                 m["judge_faithfulness"] = None if j["faithfulness"] is None else j["faithfulness"] / 2
     return rows
+
+
+def verifier_effect(on: dict[str, dict[str, Any]], off: dict[str, dict[str, Any]]) -> dict[str, int]:
+    """Per-question comparison of a config with its verifier-off variant (same questions, same retrieval)."""
+    t = dict.fromkeys(("better", "worse", "same", "false_abstain", "true_abstain", "ctx_differs", "untouched",
+                       "untouched_identical"), 0)
+    for q in on.keys() & off.keys():
+        m_on, m_off = on[q]["metrics"], off[q]["metrics"]
+        a, b = m_on.get("judge_correctness"), m_off.get("judge_correctness")
+        if a is not None and b is not None:
+            t["better" if a > b else "worse" if a < b else "same"] += 1
+        if m_on["abstained"] and not m_off["abstained"]:
+            t["true_abstain" if m_on["unanswerable"] else "false_abstain"] += 1
+        # The agent's LLM-written sub-queries are not reproducible run to run, so a rerun can see other context.
+        r_on, r_off = on[q]["result"], off[q]["result"]
+        t["ctx_differs"] += r_on["context_ids"] != r_off["context_ids"]
+        v = next((st["detail"] for st in r_on["trace"] if st.get("node") == "verify"), None)
+        if r_on["context_ids"] == r_off["context_ids"] and v and v["rounds"][0]["passed"] and not v["advisories_appended"]:
+            t["untouched"] += 1  # same context, verifier passed the first answer and added nothing
+            t["untouched_identical"] += r_on["answer"].strip() == r_off["answer"].strip()
+    return t
 
 
 def fmt(v: Any, ci: tuple[float, float] | None, key: str) -> str:
@@ -128,6 +157,53 @@ def main(argv: list[str] | None = None) -> int:
                                          "ci_low": d["ci"][0], "ci_high": d["ci"][1], "n": d["n"]})
                 L.append(f"| {key} | " + " | ".join(cells) + " |")
         L.append("")
+        abl = {v: load(v, split) for _, v in ABLATION}
+        abl = {v: d for v, d in abl.items() if d}
+        if abl:
+            for v, rows in abl.items():
+                ms = [r["metrics"] for r in rows.values()]
+                agg[v], ci[v] = aggregate(ms), bootstrap(ms, n=a.n_boot)
+                for key, _ in SHOW:
+                    lo, hi = ci[v].get(key, (None, None))
+                    csv_rows.append({"split": split, "config": v, "metric": key, "mean": agg[v].get(key),
+                                     "ci_low": lo, "ci_high": hi, "n": agg[v].get(f"{key}_n", agg[v]["n"])})
+            cols = [c for pair in ABLATION for c in pair if c in agg]
+            label = dict(SHOW)
+            L += [f"### Post-hoc ablation: verifier off ({split})", "",
+                  "Run after the results above were fixed, to separate the agent from its verifier. "
+                  "No setting was changed or selected from it.", "",
+                  "| Metric | " + " | ".join(NAMES[c] for c in cols) + " |", "|---|" + "---|" * len(cols)]
+            for key in ABL_SHOW:
+                L.append(f"| {label[key]} | " + " | ".join(fmt(agg[c].get(key), ci[c].get(key), key) for c in cols) + " |")
+            src = {**data, **abl}
+            pairs = [(x, y) for x, y in ABL_PAIRS if x in src and y in src]
+            L += ["", "| Metric | " + " | ".join(f"{x} − {y}" for x, y in pairs) + " |", "|---|" + "---|" * len(pairs)]
+            for key in DIFF_METRICS:
+                cells = []
+                for x, y in pairs:
+                    d = paired_diff({q: r["metrics"] for q, r in src[y].items()},
+                                    {q: r["metrics"] for q, r in src[x].items()}, key, n=a.n_boot)
+                    cells.append("–" if d is None else f"{d['diff']:+.3f} [{d['ci'][0]:+.2f}, {d['ci'][1]:+.2f}] (n={d['n']})")
+                    if d is not None:
+                        csv_rows.append({"split": split, "config": f"{x}-vs-{y}", "metric": key, "mean": d["diff"],
+                                         "ci_low": d["ci"][0], "ci_high": d["ci"][1], "n": d["n"]})
+                L.append(f"| {key} | " + " | ".join(cells) + " |")
+            L += ["", "What the verifier changed, question by question (judge correctness with the verifier on vs off):", "",
+                  "| Config | Better with verifier | Worse with verifier | Unchanged | Abstained on an answerable question "
+                  "(only with verifier) | Abstained on an unanswerable question (only with verifier) | Context differs "
+                  "between the two runs |",
+                  "|---|---|---|---|---|---|---|"]
+            notes = []
+            for b_, v in ABLATION:
+                if v in abl and b_ in data:
+                    t = verifier_effect(data[b_], abl[v])
+                    L.append(f"| {b_} | {t['better']} | {t['worse']} | {t['same']} | {t['false_abstain']} | {t['true_abstain']} "
+                             f"| {t['ctx_differs']} |")
+                    notes.append(f"{b_} {t['untouched_identical']}/{t['untouched']}")
+            L += ["", "The last column counts questions where the rerun's context list differs: the agent's analyze step "
+                  "(an LLM call at temperature 0 through Ollama) does not write identical sub-queries on every run. "
+                  "Where the context was identical and the verifier passed the first answer unchanged, the two runs' "
+                  f"answers were identical in {', '.join(notes)} questions.", ""]
     out = config.path("results")
     with open(out / "results.csv", "w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["split", "config", "metric", "mean", "ci_low", "ci_high", "n"])

@@ -32,6 +32,12 @@ def element(eid: str) -> dict[str, Any] | None:
         return None
 
 
+def crop_path(e: dict[str, Any]) -> str:
+    from mmrag.common import config
+
+    return str(config.path(config.load("parsing")["parsed_dir"]) / e["image_path"])
+
+
 def boxes(e: dict[str, Any]) -> list[tuple[float, float, float, float]]:
     """All boxes of an element on its own page (a paragraph can continue in another column)."""
     out = []

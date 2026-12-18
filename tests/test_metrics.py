@@ -88,3 +88,9 @@ def test_cohen_kappa_against_hand_computed_values():
     assert cohen_kappa([2, 2], [2, 2]) is None
     g = agreement([(2, 2), (1, 2)])
     assert g["n"] == 2 and g["percent_agreement"] == 0.5
+
+
+def test_parse_judgement_tolerates_unescaped_inch_mark():
+    j = parse_judgement('{"correctness": 2, "faithfulness": 1, "rationale": "It gives the 3/8" tube torque."}')
+    assert (j["correctness"], j["faithfulness"]) == (2, 1)
+    assert "3/8" in j["rationale"]

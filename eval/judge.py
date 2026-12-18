@@ -55,7 +55,19 @@ def parse_judgement(text: str) -> dict[str, Any]:
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
         raise ValueError(f"no JSON in judge reply: {text[:200]!r}")
-    d = json.loads(m.group(0))
+    try:
+        d = json.loads(m.group(0))
+    except json.JSONDecodeError:
+        # The rationale may contain an unescaped quote (an inch mark: 3/8" tube). The scores come
+        # first and are plain digits, so read them by pattern and keep the rest as the rationale.
+        d = {}
+        for k in ("correctness", "faithfulness"):
+            km = re.search(rf'"{k}"\s*:\s*"?([0-9])', m.group(0))
+            if not km:
+                raise
+            d[k] = km.group(1)
+        rm = re.search(r'"rationale"\s*:\s*"(.*)"\s*\}\s*$', m.group(0), re.S)
+        d["rationale"] = rm.group(1) if rm else ""
     out = {}
     for k in ("correctness", "faithfulness"):
         v = int(d[k])

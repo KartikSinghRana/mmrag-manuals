@@ -93,33 +93,34 @@ Order of work:
 - [x] Generator evidence = caption + labels for figures; VLM descriptions only labelled as machine-written (D-016)
 - [x] `eval/metrics.py`, `eval/run_eval.py` (resumable job stages), `eval/judge.py`, `eval/report.py`
 - [x] Tuning on dev only (D-018 lists every dev-driven change), then frozen
-- [ ] A vs B on test
-- [ ] **MVP commit**
+- [x] A vs B on test (run together with C and D, after all four were frozen)
+- [x] **MVP commit** (folded into ae34227: C and D were built before the first test run)
 
 ## Phase 6: Agent (C, D)
 - [x] LangGraph state machine: analyze → route → retrieve → sufficiency (≤2 retries) → generate → verify
 - [x] Tools: `vector_search`, `table_lookup`, `figure_search`, `warning_search`, `graph_expand` (D only)
-- [ ] Commit
+- [x] Commit (ae34227)
 
 ## Phase 7: Verify and abstain
 - [x] Numeric check, figure yes/no check, warning check (graph-linked advisories appended in D), abstention
-- [ ] Commit
+- [x] Commit (ae34227)
 
 ## Phase 8b: Experiments
-- [ ] Full 2×2 on test, bootstrap 95% CIs
-- [ ] `results/results_table.md`, `results/results.csv`, 3 charts
-- [ ] `results/failure_analysis.md` (at least 15 cases)
-- [ ] Judge calibration: `eval/judge_calibration.jsonl` + `eval/judge_agreement.py`
-- [ ] Commit
+- [x] Full 2×2 on test, bootstrap 95% CIs
+- [x] `results/results_table.md`, `results/results.csv`, 3 charts
+- [x] `results/failure_analysis.md` (19 cases)
+- [x] Judge calibration: `eval/judge_calibration.jsonl` + `eval/judge_agreement.py` (human scores pending: to be filled in by the user)
+- [x] Post-hoc verifier-off ablation (`C-noverify`, `D-noverify`; D-018)
+- [x] Commit
 
 ## Phase 9: Demo
-- [x] `app/streamlit_app.py`, `python -m scripts.demo` (AppTest checks in tests/test_demo_app.py)
-- [ ] Commit
+- [x] `app/streamlit_app.py`, `python -m scripts.demo` (AppTest checks in tests/test_demo_app.py; end-to-end check through the agent API)
+- [x] Commit
 
 ## Phase 10: Docs
-- [ ] README (Mermaid diagram, setup, run_all, long jobs, results, limitations, publishing to GitHub)
-- [ ] `docs/REPORT_NOTES.md`, `docs/VIVA_QA.md`
-- [ ] Commit
+- [x] README (Mermaid diagram, setup, run_all, long jobs, results, limitations, publishing to GitHub)
+- [x] `docs/REPORT_NOTES.md`, `docs/VIVA_QA.md`
+- [x] Commit
 
 ## Stretch
 - [ ] Reranker ablation

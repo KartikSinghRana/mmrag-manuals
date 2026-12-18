@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections import Counter
 from typing import Any
 
 from mmrag.common import config
@@ -46,12 +47,16 @@ def trace_line(step: dict[str, Any]) -> str:
     if n == "analyze":
         return f"analyze: kind={d.get('kind')} safety={d.get('safety_relevant')} sub={d.get('sub_queries')}"
     if n == "route":
-        return "route: " + ", ".join(str(c.get("tool", c)) if isinstance(c, dict) else str(c) for c in d.get("calls", []))
+        tools = Counter(c[0] if isinstance(c, (list, tuple)) else str(c.get("tool", c)) for c in d.get("calls", []))
+        return "route: " + ", ".join(f"{t} x{k}" for t, k in tools.items())
     if n == "retrieve":
         if "hits" in d:
             return "retrieve: " + ", ".join(h["id"] for h in d["hits"][:8])
-        extra = f" graph_added={len(d.get('graph_added', []))}" if "graph_added" in d else ""
-        return f"retrieve: queries={list(d.get('per_query', {}))[:5]}{extra}"
+        queries = list(dict.fromkeys(c["query"][:80] for c in d.get("calls", [])))
+        line = f"retrieve: {len(d.get('calls', []))} tool calls; queries={queries}"
+        if "graph_added" in d:
+            line += f"; graph_added={d['graph_added']}; advisories_reached={d.get('advisories_reached')}"
+        return line
     if n == "graph_expand":
         return f"graph_expand: added={len(d.get('added', []))} advisories_used={d.get('advisories_used')}"
     if n == "sufficiency":

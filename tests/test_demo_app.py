@@ -42,14 +42,33 @@ def _png() -> bytes:
     return buf.getvalue()
 
 
-def test_result_view_numbers_citations_and_shows_trace() -> None:
+def test_result_view_numbers_citations_and_shows_trace(tmp_path) -> None:
+    crop = tmp_path / "crop.png"
+    crop.write_bytes(_png())
     with patch("app.demo_support.element", return_value=FIG), \
-         patch("app.demo_support.page_png", return_value=_png()):
+         patch("app.demo_support.page_png", return_value=_png()), \
+         patch("app.demo_support.crop_path", return_value=str(crop)):
         at = AppTest.from_file(APP, default_timeout=30)
-        at.session_state["result"] = RESULT
+        at.session_state["result"] = {**RESULT, "figure_ids": [FIG["id"]]}
         at.run()
     assert not at.exception
     assert any("**[1]**" in m.value for m in at.markdown)  # [E:id] replaced by its citation number
     assert len(at.dataframe[0].value) == 1
     assert any("Verifier: passed first time" in c.value for c in at.caption)
     assert at.metric[1].value == "3"  # LLM calls
+    assert len(at.get("image")) == 2  # the figure crop and the page preview
+
+
+def test_abstention_shows_closest_evidence_not_citations() -> None:
+    abstained = {**RESULT, "abstained": True,
+                 "answer": "INSUFFICIENT_EVIDENCE. The closest excerpt covers tiedown knots [E:30B-p0031-fig-002]."}
+    with patch("app.demo_support.element", return_value=FIG), \
+         patch("app.demo_support.page_png", return_value=_png()):
+        at = AppTest.from_file(APP, default_timeout=30)
+        at.session_state["result"] = abstained
+        at.run()
+    assert not at.exception
+    assert at.warning and "abstained" in at.warning[0].value
+    headings = [h.value for h in at.subheader]
+    assert "Closest evidence" in headings and "Citations" not in headings
+    assert any(e.label == "What the generator wrote" for e in at.expander)

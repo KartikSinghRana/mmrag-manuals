@@ -193,13 +193,14 @@ def check_numeric_claims(answer: str, evidence_texts: list[str]) -> NumericCheck
 def gold_values_present(answer: str, gold_values: list[str]) -> bool:
     """Numeric exact match: every gold value (e.g. '90 in-lb') appears in the answer."""
     have = quantity_keys(answer)
-    plain = {normalize_number(n) for n in re.findall(_NUM, normalize_numeric_text(answer))}
+    norm_answer = normalize_numeric_text(answer)
+    plain = {normalize_number(n) for n in re.findall(_NUM, norm_answer)}
     for g in gold_values:
         qs = extract_quantities(g)
         if qs:
             if not all(q.key in have for q in qs):
                 return False
-        else:  # unitless gold value (e.g. a part number or a count)
-            if normalize_number(g) not in plain and g.strip() not in answer:
+        else:  # unitless gold value (a count, a part number, a range such as '30-50')
+            if normalize_number(g) not in plain and normalize_numeric_text(g.strip()) not in norm_answer:
                 return False
     return True
