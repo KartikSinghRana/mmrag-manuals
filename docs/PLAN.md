@@ -42,12 +42,12 @@ Order of work:
 ## Phase 2: Parse
 - [x] Docling parse stage (resumable 10-page chunks): 944 pages in 10.6 min, 0 failures
 - [-] PyMuPDF fallback parser: not needed, because Docling parsed every chunk. PyMuPDF supplies fonts, page labels and figure text instead (D-014).
-- [x] Typed elements (13,499):
+- [x] Typed elements (13,502):
   - [x] headings with levels from font styles, and a section_path whose chapter comes from the PDF outline
   - [x] paragraphs, with continuations merged
   - [x] procedure steps (imperative test; 78 procedures / 450 steps)
   - [x] warnings with severity (65)
-  - [x] tables, both full and per row (112 tables / 1,267 rows)
+  - [x] tables, both full and per row (112 tables / 1,270 rows)
   - [x] figures with crops and `inner_text` (1,336)
   - [x] captions, linked in 4 rounds
 - [-] Image-table transcription stage: not needed. Every table has a text layer. Table-like pictures keep their text in `inner_text` (DATASET_CARD).
@@ -67,29 +67,30 @@ Order of work:
 - [x] Commit
 
 ## Phase 3: Embeddings and index
-- [ ] `embed_text` stage (bge-m3)
-- [ ] `embed_images` stage (SigLIP) + the caption/description text embedding
-- [ ] BM25 (bm25s) + FAISS
-- [ ] Hybrid search: RRF, then the reranker
-- [ ] Retrieval sanity script
-- [ ] Commit
+- [x] `embed_text` stage (bge-m3; content-hash keys, 9,977 units in 3.1 min)
+- [x] `embed_images` stage (SigLIP, 1,336 crops in 2.9 min) + the caption/labels/description text in each figure's unit (D-016)
+- [x] BM25 (bm25s) + FAISS
+- [x] Hybrid search: RRF, then the reranker (`retrieval/hybrid.py`); figure-only search
+- [x] Retrieval sanity script on dev (`scripts/retrieval_sanity.py`, `results/retrieval_dev.md`), with All@10
+- [x] Commit
 
 ## Phase 4: Graph
-- [ ] Edges:
-  - [ ] PART_OF
-  - [ ] NEXT_STEP
-  - [ ] HAS_WARNING
-  - [ ] REFERENCES
-  - [ ] CAPTION_OF
-  - [ ] SPECIFIES
-  - [ ] MENTIONS
-- [ ] `graph_expand` (always includes warnings)
-- [ ] `scripts/graph_report.py` (counts, unresolved references, 5 subgraph PNGs)
-- [ ] Commit
+- [x] Edges (rules only, D-017; `python -m scripts.build_graph`):
+  - [x] PART_OF
+  - [x] NEXT_STEP
+  - [x] HAS_WARNING (procedure, adjacent steps, section, neighbours, lead-in lists)
+  - [x] REFERENCES
+  - [x] CAPTION_OF
+  - [x] SPECIFIES
+  - [x] MENTIONS (pattern + heading-term entities)
+- [x] `graph_expand` (always includes warnings; budget for everything else)
+- [x] `scripts/graph_report.py` (counts, unresolved references, 5 subgraph PNGs, dev advisory reachability)
+- [x] Commit
 
 ## Phase 5: Configs A and B, plus eval
 - [ ] `answer()` interface, `AnswerResult`
 - [ ] Config A (standard RAG), config B (graph RAG)
+- [ ] Generator evidence = caption + labels for figures; VLM descriptions only labelled as machine-written (D-016)
 - [ ] `eval/metrics.py`, `eval/run_eval.py` (resumable job stages)
 - [ ] Tuning on dev only
 - [ ] A vs B on test

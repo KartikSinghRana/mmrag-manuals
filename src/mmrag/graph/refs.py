@@ -114,3 +114,20 @@ class RefResolver:
 
     def __len__(self) -> int:
         return len(self._index)
+
+
+def build_resolver(elements: Iterable[object]) -> RefResolver:
+    """A resolver over every labelled figure and table, plus labelled captions with no figure
+    (e.g. a full-page text exhibit). Shared by the parse report and the graph builder."""
+    els = list(elements)
+    resolver = RefResolver()
+    for e in els:
+        if e.type in ("figure", "table") and e.figure_label:  # type: ignore[attr-defined]
+            kind: Kind = "figure" if e.figure_label.startswith("Figure") else "table"  # type: ignore[attr-defined]
+            resolver.add(e.doc_id, kind, e.figure_label.split(" ", 1)[1], e.id)  # type: ignore[attr-defined]
+    for e in els:
+        meta = getattr(e, "meta", {})
+        if e.type == "caption" and meta.get("label") and "caption_of" not in meta:  # type: ignore[attr-defined]
+            kind = "figure" if meta["label"].startswith("Figure") else "table"
+            resolver.add(e.doc_id, kind, meta["label"].split(" ", 1)[1], e.id)  # type: ignore[attr-defined]
+    return resolver

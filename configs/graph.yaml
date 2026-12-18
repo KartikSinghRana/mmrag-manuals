@@ -1,0 +1,21 @@
+# Procedure-aware graph (Phase 4). Built by `python -m scripts.build_graph` (seconds; not a long job).
+graph_dir: data/graph               # nodes.jsonl, edges.jsonl (git-ignored)
+
+entities:
+  min_df: 2                         # a heading term must occur in at least this many content elements
+  max_df: 120                       # ... and at most this many (more = too generic to link anything useful)
+  max_words: 3
+
+has_warning:
+  window_before: 2                  # content elements before an advisory in the same section that it covers
+  window_after: 1                   # ... and after it
+  lead_in_max_items: 12             # an advisory ending in ":" owns up to this many following list paragraphs
+
+expand:                             # graph_expand, used by config B and by the agent's graph tool (D)
+  procedure_max_steps: 12           # a seed step pulls in its whole procedure if it has at most this many steps
+  step_window: 2                    # otherwise this many steps before and after the seed
+  max_references: 3                 # figures/tables a seed references
+  max_referrers: 2                  # paragraphs that reference a seed figure/table
+  entity_bridge_per_seed: 2         # elements sharing a rare entity with the seed
+  entity_max_degree: 25             # entities mentioned by more elements than this are not used as bridges
+  max_added: 30                     # cap on non-warning elements added in total

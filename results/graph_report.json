@@ -1,0 +1,171 @@
+{
+ "nodes_by_kind": {
+  "element": 13502,
+  "entity": 1018,
+  "procedure": 78,
+  "section": 2071
+ },
+ "edges_by_type": {
+  "CAPTION_OF": 1433,
+  "HAS_WARNING": 225,
+  "MENTIONS": 10322,
+  "NEXT_STEP": 372,
+  "PART_OF": 15642,
+  "REFERENCES": 1630,
+  "SPECIFIES": 1371
+ },
+ "edges_by_rule": {
+  "CAPTION_OF/linked_caption": 1433,
+  "HAS_WARNING/advisory_lead_in": 5,
+  "HAS_WARNING/neighbour_advisory": 135,
+  "HAS_WARNING/procedure_advisory": 7,
+  "HAS_WARNING/section_advisory": 65,
+  "HAS_WARNING/step_advisory": 13,
+  "MENTIONS/entity_mention": 10322,
+  "NEXT_STEP/consecutive_steps": 372,
+  "PART_OF/advisory_lead_in": 6,
+  "PART_OF/element_in_section": 11782,
+  "PART_OF/procedure_in_section": 78,
+  "PART_OF/row_in_table": 1270,
+  "PART_OF/section_parent": 2052,
+  "PART_OF/step_in_procedure": 450,
+  "PART_OF/table_in_figure": 4,
+  "REFERENCES/explicit_reference": 1630,
+  "SPECIFIES/row_specifies_entity": 1261,
+  "SPECIFIES/table_cited_in_section": 110
+ },
+ "advisories": {
+  "total": 65,
+  "linked_to_content": 64,
+  "linked_to_section_only": 1,
+  "in_numbered_procedure": 7
+ },
+ "procedures": {
+  "total": 78,
+  "with_advisory": 5,
+  "citing_a_table_or_figure": 13
+ },
+ "references": {
+  "edges": 1630,
+  "unresolved": [
+   [
+    "30B-p0296-para-005",
+    "figure 7-35"
+   ],
+   [
+    "30B-p0298-para-015",
+    "figure 7-35"
+   ]
+  ]
+ },
+ "entities": {
+  "total": 1018,
+  "usable_as_bridge": 727,
+  "cross_document": 377,
+  "cross_document_bridges": 279,
+  "top_degree": [
+   [
+    "ent:pneumatic",
+    119
+   ],
+   [
+    "ent:support",
+    119
+   ],
+   [
+    "ent:reservoir",
+    118
+   ],
+   [
+    "ent:hydraulic fluid",
+    117
+   ],
+   [
+    "ent:clearance",
+    115
+   ],
+   [
+    "ent:tension",
+    115
+   ],
+   [
+    "ent:chemical",
+    112
+   ],
+   [
+    "ent:solenoid",
+    110
+   ],
+   [
+    "ent:adjustment",
+    105
+   ],
+   [
+    "ent:datum",
+    104
+   ]
+  ]
+ },
+ "dev_warning_reachability": {
+  "questions": 4,
+  "required": 7,
+  "reached": 5,
+  "per_question": [
+   {
+    "id": "warn-005",
+    "required": 3,
+    "reached": 3,
+    "added": 4,
+    "warnings_added": 3
+   },
+   {
+    "id": "warn-007",
+    "required": 2,
+    "reached": 1,
+    "added": 3,
+    "warnings_added": 1
+   },
+   {
+    "id": "warn-011",
+    "required": 1,
+    "reached": 0,
+    "added": 2,
+    "warnings_added": 0
+   },
+   {
+    "id": "warn-019",
+    "required": 1,
+    "reached": 1,
+    "added": 2,
+    "warnings_added": 1
+   }
+  ]
+ },
+ "subgraphs": [
+  {
+   "file": "results/figures/graph_1.png",
+   "center": "proc:32B-proc-0019",
+   "title": "Procedure with an attached advisory: proc:32B-proc-0019 (Engine Preservation & Return to Service)"
+  },
+  {
+   "file": "results/figures/graph_2.png",
+   "center": "32B-p0347-warn-001",
+   "title": "Advisory that introduces a list: 32B-p0347-warn-001"
+  },
+  {
+   "file": "results/figures/graph_3.png",
+   "center": "30B-p0262-tab-001",
+   "title": "Most-cited table and what it specifies: 30B-p0262-tab-001"
+  },
+  {
+   "file": "results/figures/graph_4.png",
+   "center": "31B-p0779-fig-001",
+   "title": "Most-cited figure: 31B-p0779-fig-001"
+  },
+  {
+   "file": "results/figures/graph_5.png",
+   "center": "ent:conductivity",
+   "title": "Entity linking all three handbooks: ent:conductivity"
+  }
+ ]
+}

@@ -170,3 +170,53 @@ Each entry records what was chosen, the alternatives, and why.
 - **Audit:** every answer was re-read against its evidence text before the split was frozen. This found 3 wrong or unsupported claims (warn-015, un-020, warn-009), several answers whose steps lacked a quote (quotes added), 1 answer that mixed two steps (warn-001, rewritten), and 10 lines that YAML silently cut at " #" (now quoted; `link_gold` refuses an unquoted `#` in free text).
 - **Split:** stratified by type, 30 dev / 120 test, seed 20261218. Tuning uses dev only.
 - **Known limitations:** the questions and gold answers were written by Claude (the coding agent), not by an aviation maintenance expert. The human review of `eval/REVIEW_ME.md` is the check on them. Its 25 questions are a seeded sample (`eval/review_sample.json`) that is reused for judge calibration, where the judge's scores are compared with the reviewer's.
+
+## D-016: Retrieval units, hybrid search and content-hash embedding keys (2026-12-18)
+- **Units:** one per paragraph, procedure step, advisory, table, table row and figure (9,977). Captions and headings are not units: a figure's unit starts with its caption, and headings become the section prefix of every unit under them.
+- **Unit text** = "[<handbook>] <section path>" + the content. For a figure the content is its caption, the labels printed inside it, and the VLM description.
+- **The VLM descriptions help find figures but are never evidence.** The spot check (PROGRESS, 2026-12-18) found small errors in them. The generator gets the caption and labels as evidence; a description may only be shown labelled as machine-written. `units.use_descriptions` can switch them off for an ablation.
+- **Signals:**
+  - bge-m3 dense (FAISS IndexFlatIP, exact) and BM25 (bm25s with an English stemmer), 100 candidates each;
+  - SigLIP text-to-image over figure crops, 20 candidates, weighted 0.5 in RRF because it only sees figures.
+- **Fusion and reranking:** RRF with k=60, then bge-reranker-v2-m3 over the top 50 fused candidates (text clipped to 2,000 characters).
+- **Figure search** (`search_figures`) restricts all three signals to figures and weights the image signal 1.0.
+- **Embedding keys are content hashes of the unit text.** Re-running `embed_text` after a description or a parse rule changes re-embeds only the changed texts (9,977 units have 9,965 distinct texts).
+- **Dev check** (`results/retrieval_dev.md`, 25 answerable dev questions):
+  - Recall@10 = 1.00 for every fused variant.
+  - Recall@5 = 0.96 for dense + BM25, and 0.92 for the configured pipeline.
+  - All@10 = 0.76 (every evidence quote, gold figure and required advisory in the top 10). For warning questions All@10 is 0.00, for multihop 0.50.
+  - Retrieval alone finds the main passage but not the advisory or the second hop. That gap is what the graph (D-017) is for.
+  - With 25 questions one question is 0.04, so these variants are not separable on dev. The settings stay at the defaults above; no retrieval parameter was tuned.
+- **QA records** now also carry `gold_evidence_groups` (one group per quote, gold figure and required advisory), which defines All@k. The split and the gold IDs are unchanged.
+
+## D-017: The graph is built by rules; graph_expand always brings advisories (2026-12-18)
+- **Nodes:** 13502 elements, 2071 sections, 78 procedures, 1018 entities.
+- **Edges:** 30995. Every edge records the rule that made it (`results/graph_report.md`); no LLM is used.
+  - PART_OF: 15642
+  - MENTIONS: 10322
+  - REFERENCES: 1630
+  - CAPTION_OF: 1433
+  - SPECIFIES: 1371
+  - NEXT_STEP: 372
+  - HAS_WARNING: 225
+- **HAS_WARNING:** only 7 of the 65 advisories sit in a numbered procedure, so the edges come from four rules:
+  - the procedure and the steps on both sides of an in-procedure advisory (FAA text puts an advisory both before the step it protects and after the step it qualifies);
+  - the advisory's section;
+  - its neighbours in the same section (2 content elements before, 1 after);
+  - the list items that follow an advisory ending in ":".
+
+  64 of 65 advisories are linked to at least one content element.
+- **Entities** come from patterns (AN/MS/NAS part numbers, MIL specifications, alloy tempers, Halon agents) and from section-heading terms that occur in 2–120 elements (`graph/entities.py`).
+  - Only entities with degree 2–25 serve as bridges in `graph_expand`, so common terms do not link everything.
+  - 279 bridge entities link more than one handbook.
+- **SPECIFIES:**
+  - a table row specifies the entities it names;
+  - a cited table specifies the procedure (if a step cites it) or the section that cites it.
+
+  No numbered step cites a table in this corpus, so the second form is section-level only.
+- **graph_expand** (`graph/expand.py`, settings in `configs/graph.yaml`):
+  1. Advisories reached through the seed, its procedure or its section are always kept. They are never cut by the budget.
+  2. Then, up to 30 elements: procedure context (the whole procedure if it has 12 steps or fewer, else ±2 steps), cited figures and tables, citing paragraphs, and entity bridges to other sections.
+  3. Elements added this way bring only their own and their procedure's advisories, not their whole section's.
+- **Structural dev check:** expanding from the gold evidence alone reaches 5 of 7 required advisories on the dev questions that need one. The misses are advisories several pages from the evidence (e.g. warn-011: evidence p687, caution p690). No edge connects them, so they must come from retrieval or from the agent's second search.
+

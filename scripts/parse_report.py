@@ -20,24 +20,18 @@ from mmrag.common.env import setup
 
 def build_report() -> dict[str, Any]:
     from mmrag.common import config
-    from mmrag.graph.refs import RefResolver, find_refs
+    from mmrag.graph.refs import build_resolver, find_refs
     from mmrag.parsing.store import ElementStore, parsed_dir
 
     store = ElementStore()
     pages = json.loads((parsed_dir() / "pages.json").read_text(encoding="utf-8"))
     rep: dict[str, Any] = {"documents": {}, "totals": {}}
 
-    resolver = RefResolver()
+    resolver = build_resolver(store.elements)
     labels: dict[str, Counter] = defaultdict(Counter)
     for e in store.elements:
         if e.type in ("figure", "table") and e.figure_label:
-            kind = "figure" if e.figure_label.startswith("Figure") else "table"
-            resolver.add(e.doc_id, kind, e.figure_label.split(" ", 1)[1], e.id)
             labels[e.doc_id][e.figure_label] += 1
-    for e in store.elements:  # a labelled caption with no figure (e.g. a full-page text exhibit)
-        if e.type == "caption" and e.meta.get("label") and "caption_of" not in e.meta:
-            kind = "figure" if e.meta["label"].startswith("Figure") else "table"
-            resolver.add(e.doc_id, kind, e.meta["label"].split(" ", 1)[1], e.id)
 
     totals: Counter = Counter()
     for doc_id in sorted(pages):

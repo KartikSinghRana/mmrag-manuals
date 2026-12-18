@@ -18,9 +18,37 @@ Long jobs registered so far, with their exact resume commands. Each is safe to r
 | Stage | What it does | Resume / run command | Measured runtime |
 |---|---|---|---|
 | `parse` | Docling over the 944 selected pages, in 101 chunks of 10 pages | `python -m scripts.jobs run parse` | 10.6 min |
-| `describe_figures` | One VLM description per figure crop (1,336 items) | `python -m scripts.jobs run describe_figures` | ~1.7 s/figure after a ~145 s warm-up |
+| `describe_figures` | One VLM description per figure crop (1,336 items) | `python -m scripts.jobs run describe_figures` | 34.4 min |
+| `embed_text` | bge-m3 over the retrieval units; assembles dense + BM25 index (9,965 texts) | `python -m scripts.jobs run embed_text` | 3.1 min |
+| `embed_images` | SigLIP over the figure crops (1,336) | `python -m scripts.jobs run embed_images` | 2.9 min |
 
-After changing structure rules, rebuild the element store without Docling: `python -m scripts.build_store`.
+After changing structure rules, rebuild the element store without Docling: `python -m scripts.build_store`, then re-run `embed_text` (only changed texts are re-embedded) and `python -m scripts.build_graph` (seconds).
+
+## 2026-12-18 — Phases 3 and 4: indexes and graph
+
+**Done**
+- **Figure descriptions:** `describe_figures` finished: 1,336 of 1,336 done, 0 failed, 34.4 min.
+- **Indexes (D-016):**
+  - `embed_text`: 9,977 units, 3.1 min. It assembles `data/indexes/` (units.jsonl, dense vectors, BM25).
+  - `embed_images`: 1,336 SigLIP vectors, 2.9 min.
+  - Hybrid search: dense + BM25 + image, RRF, then the reranker; 0.22 s per question.
+- **Dev retrieval check** (`results/retrieval_dev.md`):
+  - Recall@10 is 1.00.
+  - Recall@5 is 0.92 for the configured pipeline.
+  - All@10 (every evidence piece in the top 10) is 0.76; warning questions 0.00, multihop 0.50.
+- **Graph (D-017):** `python -m scripts.build_graph` builds 30995 edges in about 8 s. `results/graph_report.md` has the counts by type and rule, the 2 unresolved references (Figure 7-35, a known parse gap) and 5 subgraph pictures (`results/figures/graph_*.png`).
+- **Graph coverage:**
+  - 64 of 65 advisories are linked to content.
+  - On dev, expanding from the gold evidence reaches 5 of 7 required advisories.
+- **`estimate_runtime --write-card`** now writes the runtime table into DATASET_CARD.md.
+- **Tests:** 44 pass. New ones cover graph rules, graph_expand, the entity extractor, hybrid fusion/filter/rerank with fake encoders, and unit text.
+
+**Notes**
+- The committed parse report predated the header-row fix. It was regenerated: 13,502 elements and 1,270 table rows (was 13,499 and 1,267); the docs are updated.
+
+**C: free:** 9.41 GB. The 1 GB drop since Phase 8a came from other software (browser profile, Google Drive, phone sync; `python -m scripts.check_disk --who`). No project cache on C: grew.
+
+**Next:** Phase 5, the `answer()` interface with configs A and B, then `eval/metrics.py` and `run_eval` stages, then A vs B on test.
 
 ## 2026-12-18 — Phase 8a: QA set written, linked and audited
 
@@ -50,7 +78,7 @@ After changing structure rules, rebuild the element store without Docling: `pyth
 - **Profile:** `data/PROFILE.md` has per-chapter counts of figures, references, steps, advisories and text tables.
 - **Selection:** 944 pages, 19 whole chapters (D-013): 30B 232, 31B 469, 32B 243.
 - **Parse job:** `parse` ran over all 944 pages in 10.6 min with 0 failed chunks.
-  - Result: 13,499 typed elements, including 1,336 figures, 112 tables / 1,267 rows, 78 procedures / 450 steps and 65 advisories.
+  - Result: 13,502 typed elements, including 1,336 figures, 112 tables / 1,270 rows, 78 procedures / 450 steps and 65 advisories.
   - All numbers are in `results/parse_report.md`. Design is in D-014.
 - **Manual inspection:** 10 random pages read in full, plus targeted pages (`docs/PARSE_INSPECTION.md`). Fixes made from it:
   - caption linking
