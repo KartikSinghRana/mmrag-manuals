@@ -1,0 +1,121 @@
+{
+  "split": "dev",
+  "n": 25,
+  "config": {
+    "dense_k": 100,
+    "bm25_k": 100,
+    "image_k": 20,
+    "rrf_k": 60,
+    "weights": {
+      "dense": 1.0,
+      "bm25": 1.0,
+      "image": 0.5
+    },
+    "rerank": true,
+    "rerank_k": 50,
+    "rerank_max_chars": 2000,
+    "final_k": 10
+  },
+  "latency_s_median": 0.221,
+  "variants": {
+    "dense": {
+      "recall@5": 0.92,
+      "recall@10": 1.0,
+      "all_evidence@10": 0.8,
+      "by_type_all@10": {
+        "figure": 1.0,
+        "multihop": 0.5,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.25
+      },
+      "by_type_recall@5": {
+        "figure": 1.0,
+        "multihop": 1.0,
+        "table": 0.833,
+        "text": 1.0,
+        "warning": 0.75
+      }
+    },
+    "bm25": {
+      "recall@5": 0.88,
+      "recall@10": 0.96,
+      "all_evidence@10": 0.84,
+      "by_type_all@10": {
+        "figure": 1.0,
+        "multihop": 0.75,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.25
+      },
+      "by_type_recall@5": {
+        "figure": 1.0,
+        "multihop": 0.75,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.5
+      }
+    },
+    "rrf_text": {
+      "recall@5": 0.96,
+      "recall@10": 1.0,
+      "all_evidence@10": 0.8,
+      "by_type_all@10": {
+        "figure": 1.0,
+        "multihop": 0.5,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.25
+      },
+      "by_type_recall@5": {
+        "figure": 1.0,
+        "multihop": 1.0,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.75
+      }
+    },
+    "rrf_image": {
+      "recall@5": 0.92,
+      "recall@10": 1.0,
+      "all_evidence@10": 0.8,
+      "by_type_all@10": {
+        "figure": 1.0,
+        "multihop": 0.5,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.25
+      },
+      "by_type_recall@5": {
+        "figure": 1.0,
+        "multihop": 1.0,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.5
+      }
+    },
+    "rrf_image_rerank": {
+      "recall@5": 0.92,
+      "recall@10": 1.0,
+      "all_evidence@10": 0.76,
+      "by_type_all@10": {
+        "figure": 1.0,
+        "multihop": 0.5,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.0
+      },
+      "by_type_recall@5": {
+        "figure": 1.0,
+        "multihop": 0.75,
+        "table": 1.0,
+        "text": 1.0,
+        "warning": 0.75
+      }
+    }
+  },
+  "figure_search@5": {
+    "n": 7,
+    "acc": 0.857
+  }
+}

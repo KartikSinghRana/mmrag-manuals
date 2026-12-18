@@ -2,7 +2,7 @@
  "documents": {
   "30B": {
    "pages": 232,
-   "elements": 4055,
+   "elements": 4058,
    "by_type": {
     "caption": 286,
     "figure": 231,
@@ -10,7 +10,7 @@
     "procedure_step": 100,
     "section_heading": 594,
     "table": 59,
-    "table_row": 604,
+    "table_row": 607,
     "warning": 11
    },
    "figures": 231,
@@ -18,7 +18,7 @@
    "figures_with_label": 230,
    "tables": 59,
    "tables_with_caption": 55,
-   "table_rows": 604,
+   "table_rows": 607,
    "captions": 286,
    "captions_unlinked": 5,
    "duplicate_figure_labels": [
@@ -131,12 +131,12 @@
  },
  "totals": {
   "pages": 944,
-  "elements": 13499,
+  "elements": 13502,
   "figures": 1336,
   "figures_with_caption": 1330,
   "tables": 112,
   "tables_with_caption": 107,
-  "table_rows": 1267,
+  "table_rows": 1270,
   "captions": 1438,
   "captions_unlinked": 5,
   "procedures": 78,

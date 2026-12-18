@@ -106,6 +106,9 @@ class QARecord(BaseModel):
     split: Literal["dev", "test"] | None = None
     evidence_quotes: list[EvidenceQuote] = Field(default_factory=list)
     gold_evidence_ids: list[str] = Field(default_factory=list)
+    gold_evidence_groups: list[list[str]] = Field(
+        default_factory=list, description="one group per evidence quote, figure or required warning; "
+        "a group is found when any of its ids is retrieved")
     gold_pages: list[str] = Field(default_factory=list, description='"<doc_id>:<page>"')
     gold_figure_ids: list[str] = Field(default_factory=list)
     gold_numeric_values: list[str] = Field(default_factory=list)

@@ -1,4 +1,28 @@
 {
+ "describe_figures": {
+  "est_hours": 0.57,
+  "items_done": 1336,
+  "items_total": 1336,
+  "measured": "2026-12-18T01:27:19",
+  "method": "real run(s): 34.4 min wall clock for 1336 items, setup included",
+  "s_per_item": 1.543
+ },
+ "embed_images": {
+  "est_hours": 0.05,
+  "items_done": 1336,
+  "items_total": 1336,
+  "measured": "2026-12-18T07:55:10",
+  "method": "real run(s): 2.9 min wall clock for 1336 items, setup included",
+  "s_per_item": 0.128
+ },
+ "embed_text": {
+  "est_hours": 0.05,
+  "items_done": 9965,
+  "items_total": 9965,
+  "measured": "2026-12-18T07:55:09",
+  "method": "real run(s): 3.1 min wall clock for 9965 items, setup included",
+  "s_per_item": 0.019
+ },
  "parse": {
   "est_hours": 0.18,
   "items_done": 101,

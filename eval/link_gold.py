@@ -140,6 +140,7 @@ def main(argv: list[str] | None = None) -> int:
             problems.append(f"{qid}: duplicate id")
         seen.add(qid)
         ev_ids: list[str] = []
+        groups: list[list[str]] = []  # one per evidence quote / figure / required warning
         quotes = []
         for ev in q.get("evidence", []):
             doc_id, page = ev["doc"], int(ev["page"])
@@ -148,6 +149,8 @@ def main(argv: list[str] | None = None) -> int:
             if not ids:
                 problems.append(f"{qid}: evidence quote not found on {doc_id} p{page}: {ev['quote'][:80]!r}")
             ev_ids.extend(i for i in ids if i not in ev_ids)
+            if ids:
+                groups.append(list(ids))
         fig_ids = []
         for f in q.get("figures", []):
             fid = linker.label(f["doc"], f["label"])
@@ -155,6 +158,8 @@ def main(argv: list[str] | None = None) -> int:
                 problems.append(f"{qid}: figure label not found: {f['doc']} {f['label']}")
             else:
                 fig_ids.append(fid)
+                if not any(fid in g for g in groups):
+                    groups.append([fid])
                 if fid not in ev_ids:
                     ev_ids.append(fid)
         warn_ids = []
@@ -164,6 +169,8 @@ def main(argv: list[str] | None = None) -> int:
                 problems.append(f"{qid}: required warning not found on {w['doc']} p{w['page']}: {w['quote'][:80]!r}")
             else:
                 warn_ids.append(ids[0])
+                if not any(ids[0] in g for g in groups):
+                    groups.append([ids[0]])
                 if ids[0] not in ev_ids:
                     ev_ids.append(ids[0])
         if q["type"] != "unanswerable" and not ev_ids:
@@ -171,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         pages = sorted({f"{e.doc_id}:{e.page}" for e in quotes})
         rec = QARecord(
             id=qid, question=q["question"].strip(), gold_answer=str(q["answer"]).strip(), type=q["type"],
-            evidence_quotes=quotes, gold_evidence_ids=ev_ids, gold_pages=pages, gold_figure_ids=fig_ids,
+            evidence_quotes=quotes, gold_evidence_ids=ev_ids, gold_evidence_groups=groups, gold_pages=pages, gold_figure_ids=fig_ids,
             gold_numeric_values=[str(v) for v in q.get("numeric", [])], required_warning_ids=warn_ids,
             notes=q.get("notes", ""),
         )

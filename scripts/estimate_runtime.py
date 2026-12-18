@@ -3,6 +3,7 @@
     python -m scripts.estimate_runtime --stage describe_figures --sample 8
     python -m scripts.estimate_runtime --from-runs parse     # from a finished/ongoing real run
     python -m scripts.estimate_runtime --table               # print the table for DATASET_CARD.md
+    python -m scripts.estimate_runtime --write-card          # write it into data/DATASET_CARD.md
 
 --sample runs N items of the stage in a scratch work dir under D:\\tmp (the real
 results are not touched), times them after setup (model load is timed apart),
@@ -119,6 +120,26 @@ def table() -> str:
     return "\n".join(lines)
 
 
+START, END = "<!-- runtime-table:start -->", "<!-- runtime-table:end -->"
+
+
+def write_card(path: Path | None = None) -> Path:
+    """Replace the table between the markers in DATASET_CARD.md (or the placeholder line)."""
+    from mmrag.common import config
+
+    path = path or config.path("data/DATASET_CARD.md")
+    text = path.read_text(encoding="utf-8")
+    block = f"{START}\n{table()}\n{END}"
+    if START in text and END in text:
+        text = text[: text.index(START)] + block + text[text.index(END) + len(END):]
+    elif "RUNTIME_TABLE_PLACEHOLDER" in text:
+        text = text.replace("RUNTIME_TABLE_PLACEHOLDER", block)
+    else:
+        raise SystemExit(f"No runtime-table markers or placeholder in {path}")
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
 def main(argv: list[str] | None = None) -> int:
     setup()
     from mmrag.common.log import setup_logging
@@ -128,13 +149,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sample", type=int, default=0)
     ap.add_argument("--from-runs", metavar="STAGE")
     ap.add_argument("--table", action="store_true")
+    ap.add_argument("--write-card", action="store_true", help="write the table into data/DATASET_CARD.md")
     args = ap.parse_args(argv)
     setup_logging("WARNING")
     if args.stage and args.sample:
         print(json.dumps(sample(args.stage, args.sample), indent=1))
     if args.from_runs:
         print(json.dumps(from_runs(args.from_runs), indent=1))
-    if args.table or not (args.stage or args.from_runs):
+    if args.write_card:
+        print(f"wrote {write_card()}")
+    if args.table or not (args.stage or args.from_runs or args.write_card):
         print(table())
     return 0
 

@@ -11,8 +11,12 @@ stages:
   toy: mmrag.jobs.toy:make
   parse: mmrag.parsing.stage:make
   describe_figures: mmrag.parsing.describe:make
+  embed_text: mmrag.indexing.embed:make_text
+  embed_images: mmrag.indexing.embed:make_images
 
 # Order used by `python -m scripts.run_all` (filled in as stages are built).
 pipeline:
   - parse
   - describe_figures
+  - embed_text
+  - embed_images

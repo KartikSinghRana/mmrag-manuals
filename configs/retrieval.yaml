@@ -1,0 +1,27 @@
+# Retrieval settings (Phase 3). Tune on the dev split only (docs/DECISIONS.md D-007).
+index_dir: data/indexes          # dense vectors, BM25, image vectors (git-ignored)
+
+units:
+  use_descriptions: true          # put the VLM figure description into the figure's unit text
+  figure_labels_max_chars: 1200
+  figure_description_max_chars: 1500
+
+hybrid:
+  dense_k: 100                    # candidates from bge-m3 (FAISS, exact inner product)
+  bm25_k: 100                     # candidates from BM25 (bm25s)
+  image_k: 20                     # candidates from SigLIP (query text -> figure crops)
+  rrf_k: 60                       # RRF constant (Cormack et al.)
+  weights:                        # RRF weight per signal
+    dense: 1.0
+    bm25: 1.0
+    image: 0.5
+  rerank: true
+  rerank_k: 50                    # fused candidates passed to the cross-encoder
+  rerank_max_chars: 2000          # unit text is clipped to this before reranking
+  final_k: 10                     # results returned to the caller
+
+figure_search:                    # used when the caller asks for figures only
+  dense_k: 30
+  bm25_k: 30
+  image_k: 30
+  weights: {dense: 1.0, bm25: 1.0, image: 1.0}
